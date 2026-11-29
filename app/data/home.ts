@@ -159,8 +159,8 @@ export const projects: {
     slug: 'personal-portfolio', code: 'PF-03', accent: '#E6E1D6', kind: '個人網站 2026',
     tags: ['Nuxt 4', 'TypeScript', 'Tailwind CSS', 'GSAP', 'Nuxt Content', 'GA4', 'GTM'],
     title: '個人品牌網站',
-    body: '使用 Nuxt 建立的個人品牌網站，對外展示服務與案例，並整合 SEO、GA4 與 GTM。',
-    side: { items: ['SEO 優化（Sitemap、Meta Tags、Open Graph）', 'GSAP 頁面轉場與捲動動畫', 'Nuxt Content 內容驅動架構'] },
+    body: '使用 Nuxt 建立的個人品牌網站，以手繪紙張風格呈現作品，加入捲動角色互動與撕紙換頁，並整合 SEO、GA4 與 GTM。',
+    side: { items: ['SEO 優化（Sitemap、Meta Tags、Open Graph）', '捲動角色互動與撕紙換頁動畫', 'Nuxt Content 內容驅動架構'] },
     detail: {
       role: '獨立開發',
       diagram: {
@@ -176,24 +176,24 @@ export const projects: {
         edges: [['md', 'content'], ['content', 'tpl', '同一模板'], ['tpl', 'ssr'], ['tpl', 'map']],
       },
       period: '2026',
-      demo: 'https://elioflowra.com/',
-      headline: '建立個人品牌與專業形象展示平台',
-      overview: ['展示作品、技術能力與服務內容的個人品牌網站，重視搜尋能見度、頁面轉場體驗與內容維護效率。'],
+      headline: '用手繪紙張風格與角色互動呈現個人品牌',
+      overview: ['展示作品與技術能力的個人品牌網站，整站採手繪紙張風格，重視互動體驗、搜尋能見度與內容維護效率。'],
       stack: [
         { group: 'frontend', items: ['Nuxt 4', 'Vue 3', 'TypeScript', 'Tailwind CSS'] },
-        { group: 'animation', items: ['GSAP', 'Vue Transition'] },
+        { group: 'animation', items: ['GSAP', 'ScrollTrigger', 'CSS Animation', 'Vue Transition'] },
         { group: 'content', items: ['Nuxt Content', 'Markdown'] },
         { group: 'analytics', items: ['GA4', 'GTM'] },
       ],
       features: [
-        { title: 'Case Study 展示', body: '以案例研究形式展示專案內容，清楚呈現問題、解決方案與技術實作。', points: ['專案分類', '圖片展示', '技術標籤', '專案細節頁'] },
+        { title: 'Case Study 展示', body: '作品以案例頁呈現，介紹設計理念、視覺風格、配色與使用者體驗。', points: ['圖片展示', '關鍵字標籤', '捲動入場', '專案細節頁'] },
         { title: 'SEO 與內容管理', body: '透過 Nuxt Content 與 Meta 設定，提升搜尋引擎收錄效果與內容維護效率。', points: ['Sitemap', 'Meta Tags', 'Open Graph', '搜尋引擎收錄'] },
-        { title: '流量分析', body: '在網站導入 Google Tag Manager 與 Google Analytics 4，學習追蹤網站流量與使用者行為。' },
-        { title: '動畫與使用體驗', body: '使用 GSAP 建立頁面轉場與互動效果，強化品牌網站的視覺體驗。', points: ['Page Transition', 'Scroll Animation', 'Responsive Layout'] },
+        { title: '流量分析', body: '在網站導入 Google Tag Manager 與 Google Analytics 4，訪客同意 Cookie 後才載入，學習追蹤網站流量與使用者行為。', points: ['Cookie 同意', '自訂事件', '隱私權說明'] },
+        { title: '角色捲動互動', body: '首頁的手繪角色會隨著捲動沿路徑移動，也可以戳一戳，或拎起來拖曳。', points: ['ScrollTrigger', 'SVG 路徑', '拖曳物理', '點擊反應'] },
+        { title: '撕紙換頁與動畫', body: '換頁時以紙張撕開動畫銜接，從作品卡進入案例頁時另有進場順序；系統開啟減少動態效果時會停用動畫。', points: ['Page Transition', 'Reduced Motion', 'Responsive Layout'] },
       ],
       challenges: [
         { title: 'SEO 架構規劃', problem: '個人網站需要具備良好的搜尋能見度，同時兼顧內容維護與頁面效能。', solution: '透過 Nuxt SSR、Meta 管理與 Sitemap 建立，提升搜尋引擎索引效率與網站曝光度。', tags: ['Nuxt SEO', 'Sitemap'] },
-        { title: '頁面轉場體驗', problem: '頁面切換過於生硬，容易降低整體瀏覽體驗。', solution: '使用 GSAP 建立 Page Transition 與動畫效果，提升網站的互動感與品牌印象。', tags: ['GSAP', 'Vue Transition'] },
+        { title: '頁面轉場體驗', problem: '加入撕紙換頁後，進入案例頁的覆蓋層一結束，整個畫面又會閃一次紙色。', solution: '原因是全頁撕紙在覆蓋層結束時被重播，改用停留較久的狀態 class 判斷是否隱藏全頁撕紙。', tags: ['CSS Animation', 'Vue Transition'] },
         { title: '內容架構設計', problem: '隨著作品數量增加，若缺乏統一資料結構，容易造成維護成本提高與版面不一致。', solution: '使用 Nuxt Content 與 Markdown 建立內容驅動架構，將作品資料結構化管理，讓頁面能透過相同模板快速產生內容。', tags: ['Nuxt Content', 'Markdown'] },
       ],
       verification: [
@@ -203,7 +203,7 @@ export const projects: {
       ],
       retrospective: {
         learned: '這個網站讓我第一次實際接觸 SEO 與流量分析。功能完成不代表結束，上線後還要看數據，才知道訪客有沒有找到、有沒有用。',
-        next: '持續用 Search Console 觀察服務頁的搜尋成效，並依結果調整內容。',
+        next: '持續用 Search Console 觀察搜尋成效，並依結果調整內容。',
       },
     },
   },

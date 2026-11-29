@@ -107,27 +107,27 @@ export const projectImages: Record<string, { cover: ProjectImage; gallery: Proje
   },
   "personal-portfolio": {
     "cover": {
-      "src": "/images/projects/personal-portfolio/cover.png",
-      "w": 1904,
-      "h": 866
+      "src": "/images/projects/personal-portfolio/cover.jpg",
+      "w": 1890,
+      "h": 860
     },
     "gallery": [
       {
-        "src": "/images/projects/personal-portfolio/01.png",
+        "src": "/images/projects/personal-portfolio/01.jpg",
+        "w": 1890,
+        "h": 860,
+        "caption": "首頁角色捲動互動"
+      },
+      {
+        "src": "/images/projects/personal-portfolio/02.jpg",
         "w": 1904,
         "h": 866,
-        "caption": "首頁 Hero"
+        "caption": "撕紙換頁動畫"
       },
       {
-        "src": "/images/projects/personal-portfolio/02.png",
-        "w": 1327,
-        "h": 835,
-        "caption": "Case Study 列表"
-      },
-      {
-        "src": "/images/projects/personal-portfolio/03.png",
-        "w": 1327,
-        "h": 842,
+        "src": "/images/projects/personal-portfolio/03.jpg",
+        "w": 1904,
+        "h": 866,
         "caption": "作品詳情"
       }
     ]
