@@ -3,8 +3,9 @@
 //   `.mask`        → wipes up from its bottom edge while rising a little: the same direction and curve as the page scan (headings, images)
 // Plain IntersectionObserver + Web Animations API (no animation library). The element is hidden when the directive mounts
 // and revealed once its top crosses 92% of the viewport height. Reduced motion: nothing is hidden or animated.
+// Exception: server-rendered elements already on screen (or above it) when the app hydrates stay as they are.
 type Kind = 'fade' | 'mask'
-type Revealable = HTMLElement & { _reveal?: { io: IntersectionObserver; anim?: Animation } }
+type Revealable = HTMLElement & { _ssr?: boolean; _reveal?: { io: IntersectionObserver; anim?: Animation } }
 
 const SWEEP = 'cubic-bezier(0.76, 0, 0.24, 1)' // page scan / theme circle
 const SOFT = 'cubic-bezier(0.2, 0.7, 0.2, 1)' // the site's ease-out for entrances
@@ -20,8 +21,12 @@ const FRAMES: Record<Kind, [Keyframe[], KeyframeAnimationOptions]> = {
 
 export default defineNuxtPlugin((nuxtApp) => {
   nuxtApp.vueApp.directive('reveal', {
+    // Read here: during hydration this is reliably true, while client-side navigation gives false.
+    beforeMount(el: Revealable) { el._ssr = !!nuxtApp.isHydrating },
     mounted(el: Revealable, { value, modifiers }) {
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+      // The reader has already seen it: hiding it now would make it blink (visible → gone → fading in).
+      if (el._ssr && el.getBoundingClientRect().top < innerHeight) return
       const kind: Kind = modifiers.mask ? 'mask' : 'fade'
       const delay = Number(value) || 0
       for (const [prop, v] of Object.entries(HIDDEN[kind])) el.style.setProperty(prop, v)
