@@ -6,7 +6,7 @@
 
 ## 0.0 修復進度
 
-### 第一階段：既有缺陷與環境整理（2026-11-25 完成，**尚未 commit**）
+### 第一階段：既有缺陷與環境整理（2026-11-25 完成）
 
 | # | 項目 | 狀態 | 實際做了什麼 / 驗證結果 |
 |---|---|---|---|
@@ -37,7 +37,6 @@
 
 #### 第一階段未解決 / 需要留意
 
-- 全部變更**尚未 commit**（你還沒回答 commit 方式）。
 - R3 的手機驗證是 iframe 模擬；R4 的是替身 `fetch`。若要更高信心，建議部署到 Vercel preview 後用真機再看一次。
 - `package-lock.json` 的 diff 只有 `better-sqlite3` 與 `gsap` 相關條目，沒有其他套件版本被連帶改動（已看 diff）。
 - git 的 CRLF 警告是 Windows `autocrlf` 的提醒，與本次修改無關。
@@ -46,22 +45,22 @@
 
 | 項目 | 狀態 | 內容 / 驗證結果 |
 |---|---|---|
-| 2.1 內容與 i18n 對照檢查 | ✅ 完成並驗證（尚未 commit） | 新增 `scripts/check-content.mjs`（純 Node，零依賴），`npm run check:content`。檢查：①`content/{blog,legal}` 三語檔名一致 ②同一篇文章三語 `draft` 狀態一致 ③`en`、`ja` 的 i18n 鍵與 `zh` 完全相同 ④同一層 JSON 物件內沒有重複鍵。目前通過（170 鍵）。**負向測試**：分別故意刪翻譯檔、讓 `draft` 不一致、刪一個 i18n 鍵、加重複鍵，四種都正確紅燈，還原後恢復綠燈 |
+| 2.1 內容與 i18n 對照檢查 | ✅ 完成並驗證 | 新增 `scripts/check-content.mjs`（純 Node，零依賴），`npm run check:content`。檢查：①`content/{blog,legal}` 三語檔名一致 ②同一篇文章三語 `draft` 狀態一致 ③`en`、`ja` 的 i18n 鍵與 `zh` 完全相同 ④同一層 JSON 物件內沒有重複鍵。目前通過（170 鍵）。**負向測試**：分別故意刪翻譯檔、讓 `draft` 不一致、刪一個 i18n 鍵、加重複鍵，四種都正確紅燈，還原後恢復綠燈 |
 | 2.2 Node 版本規範 | 🔄 **已更正** | 原本加了 `"engines": { "node": "22.x" }` 與 `.nvmrc`（`22`），**我沒有核實 Vercel 專案設定**（實際是 **26.x**，你當時說 22.x）。`engines` 會覆蓋專案設定，把 Vercel 的 Node 從 26.x 降成 22.x（Vercel 日誌有警告），而第一次啟用 `check` 的部署就失敗了（exit 2）。**已移除 `engines`**，Vercel 回到使用專案設定的 26.x；`.nvmrc` 保留，僅作為本機開發的版本提示。**本機以乾淨安裝在失敗的那個 commit（`6c00824`）跑 `npm run check`，Node 22.23.4 上通過**，所以程式碼本身沒問題；失敗的確切原因**仍待確認**（需要 Vercel 日誌中 `check` 開始後的輸出）。此外，`npm run check` 在 Node 26 上是否通過，**尚未驗證** |
 | 檢查入口 | ✅ | `npm run check` = `check:content` + `lint` + `typecheck`（約 30 秒） |
-| 2.3 型別檢查 | ✅ 完成並驗證（尚未 commit） | 安裝 devDependencies：`vue-tsc` 3.3.14、`typescript` 6.0.3；新增 `npm run typecheck`（`nuxt typecheck`，約 25 秒），並併入 `npm run check`。**基準：整個專案含 `.vue` 目前 0 個型別錯誤**，所以不需要「記錄基準再逐步降低」，可以直接設為必須通過。**負向測試**：故意在元件裡寫 `const x: number = 'a'`、在模板傳不存在的 prop 值，兩者都被抓到（已還原）。注意：`typescript` 被裝成 **6.0.3**（原本只是間接依賴的 5.9.3），目前與 Nuxt 配合沒有問題，但屬於主版本較新的選擇，若日後遇到相容問題可退回 5.x |
-| 2.4 ESLint | ✅ 完成並驗證（尚未 commit） | 安裝 devDependencies `eslint` 10.15.0、`@nuxt/eslint` 1.17.0（`nuxt.config.ts` 的 `modules` 加入 `@nuxt/eslint`，`stylistic: false`、`checker: false`）；新增 `eslint.config.mjs`（只用 recommended，關閉 `vue/attributes-order`）與 `npm run lint`，併入 `npm run check`。**量測**：67 個檔案共 16 個命中（8 錯誤、8 警告），約 13 秒。**逐一判斷後的處理**：①`prefer-const` ×2（`Space.vue` 的 `pointerType`、`Lightbox.vue` 的 `touchX`）是**誤報**——這兩個變數在**模板裡被賦值**，ESLint 看不到；照規則改成 `const` 會直接壞掉，所以加上帶理由的 `eslint-disable-next-line`。②`vue/no-deprecated-filter` ×1（`contact.vue`）是**誤報**——eslint-plugin-vue 把模板裡 TS 的 `as 'a' \| 'b'` 的 `\|` 誤認成已淘汰的 filter 語法；改用具名型別 `SocialKey`。③`no-irregular-whitespace` ×1（`CaseDiagram.vue` 的正規式藏了一個肉眼看不見的全形空白 U+3000）：改成 `　-鿿＀-￯`，語意相同（已用 `）`、`あ`、`ａ`、`a`、空白驗證）。④`no-unused-expressions` ×4（`space-scene.ts` 用逗號把多個動作串成一句）：改成分號加大括號，語意相同。⑤`vue/attributes-order` ×2：排版偏好，規則關閉。⑥`vue/no-template-shadow` ×6（迴圈變數 `t` 蓋過 i18n 的 `t()`）：**真實但低風險**的隱患，目前沒出事，**保留為警告，沒有修改**。**結果**：0 錯誤、6 警告；`npm run check` 通過（約 31 秒）；`nuxt build` 成功；實際在瀏覽器開首頁，3D 場景正常啟動（遺跡、階梯、迴廊、作品門、封面貼圖比例、橘色門框、標籤都正常）。**限制**：3D 的 4 處改動是語意相同的語法改寫，我只用肉眼確認畫面正常，沒有做像素級比對 |
-| 2.5 i18n lint 規則 | ✅ 完成並驗證（尚未 commit） | 安裝 devDependency `@intlify/eslint-plugin-vue-i18n` 4.5.1，在 `eslint.config.mjs` 對 `app/**/*.{vue,ts}` 啟用兩條規則：`no-missing-keys`（`$t('鍵')` 的鍵必須存在於語系檔）與 `no-raw-text`（模板裡的可見文字必須來自 i18n）。**量測**：`no-missing-keys` 命中 0；`no-raw-text` 命中 27，其中約 24 個是合理的非翻譯內容（編號、符號、`GitHub`、`Elio Lee`），所以設定一份明確的忽略清單（無字母的符號文字用樣式忽略；其餘品牌名、列表標記、裝飾讀數逐項列出並註明理由）。**負向測試**：把 `'Close'` 寫死回去、把 `nav.menu` 打成 `nav.menuu`，兩條規則都正確報錯，已還原。**刻意不啟用** `no-unused-keys`：專案有 `$t(` + 反引號 `nav.${key}` + `)` 這類動態鍵，以及用 `tm()` 一次取整個陣列（`contact.topics`、`contact.info`）的寫法，都會被誤判為未使用（我第一階段的腳本列出 17 個「未使用」鍵，其中 16 個是這類誤報、只有 1 個是真的；而真正未使用的 `nav.openMenu`、`nav.closeMenu` 反而因為被動態鍵規則排除，沒被那份腳本列出，是用 grep 另外找到的。這說明自動判斷未使用鍵不可靠）。目前**沒有**未使用鍵的自動檢查，之後若累積太多再手動用腳本找 |
+| 2.3 型別檢查 | ✅ 完成並驗證 | 安裝 devDependencies：`vue-tsc` 3.3.14、`typescript` 6.0.3；新增 `npm run typecheck`（`nuxt typecheck`，約 25 秒），並併入 `npm run check`。**基準：整個專案含 `.vue` 目前 0 個型別錯誤**，所以不需要「記錄基準再逐步降低」，可以直接設為必須通過。**負向測試**：故意在元件裡寫 `const x: number = 'a'`、在模板傳不存在的 prop 值，兩者都被抓到（已還原）。注意：`typescript` 被裝成 **6.0.3**（原本只是間接依賴的 5.9.3），目前與 Nuxt 配合沒有問題，但屬於主版本較新的選擇，若日後遇到相容問題可退回 5.x |
+| 2.4 ESLint | ✅ 完成並驗證 | 安裝 devDependencies `eslint` 10.15.0、`@nuxt/eslint` 1.17.0（`nuxt.config.ts` 的 `modules` 加入 `@nuxt/eslint`，`stylistic: false`、`checker: false`）；新增 `eslint.config.mjs`（只用 recommended，關閉 `vue/attributes-order`）與 `npm run lint`，併入 `npm run check`。**量測**：67 個檔案共 16 個命中（8 錯誤、8 警告），約 13 秒。**逐一判斷後的處理**：①`prefer-const` ×2（`Space.vue` 的 `pointerType`、`Lightbox.vue` 的 `touchX`）是**誤報**——這兩個變數在**模板裡被賦值**，ESLint 看不到；照規則改成 `const` 會直接壞掉，所以加上帶理由的 `eslint-disable-next-line`。②`vue/no-deprecated-filter` ×1（`contact.vue`）是**誤報**——eslint-plugin-vue 把模板裡 TS 的 `as 'a' \| 'b'` 的 `\|` 誤認成已淘汰的 filter 語法；改用具名型別 `SocialKey`。③`no-irregular-whitespace` ×1（`CaseDiagram.vue` 的正規式藏了一個肉眼看不見的全形空白 U+3000）：改成 `　-鿿＀-￯`，語意相同（已用 `）`、`あ`、`ａ`、`a`、空白驗證）。④`no-unused-expressions` ×4（`space-scene.ts` 用逗號把多個動作串成一句）：改成分號加大括號，語意相同。⑤`vue/attributes-order` ×2：排版偏好，規則關閉。⑥`vue/no-template-shadow` ×6（迴圈變數 `t` 蓋過 i18n 的 `t()`）：**真實但低風險**的隱患，目前沒出事，**保留為警告，沒有修改**。**結果**：0 錯誤、6 警告；`npm run check` 通過（約 31 秒）；`nuxt build` 成功；實際在瀏覽器開首頁，3D 場景正常啟動（遺跡、階梯、迴廊、作品門、封面貼圖比例、橘色門框、標籤都正常）。**限制**：3D 的 4 處改動是語意相同的語法改寫，我只用肉眼確認畫面正常，沒有做像素級比對 |
+| 2.5 i18n lint 規則 | ✅ 完成並驗證 | 安裝 devDependency `@intlify/eslint-plugin-vue-i18n` 4.5.1，在 `eslint.config.mjs` 對 `app/**/*.{vue,ts}` 啟用兩條規則：`no-missing-keys`（`$t('鍵')` 的鍵必須存在於語系檔）與 `no-raw-text`（模板裡的可見文字必須來自 i18n）。**量測**：`no-missing-keys` 命中 0；`no-raw-text` 命中 27，其中約 24 個是合理的非翻譯內容（編號、符號、`GitHub`、`Elio Lee`），所以設定一份明確的忽略清單（無字母的符號文字用樣式忽略；其餘品牌名、列表標記、裝飾讀數逐項列出並註明理由）。**負向測試**：把 `'Close'` 寫死回去、把 `nav.menu` 打成 `nav.menuu`，兩條規則都正確報錯，已還原。**刻意不啟用** `no-unused-keys`：專案有 `$t(` + 反引號 `nav.${key}` + `)` 這類動態鍵，以及用 `tm()` 一次取整個陣列（`contact.topics`、`contact.info`）的寫法，都會被誤判為未使用（我第一階段的腳本列出 17 個「未使用」鍵，其中 16 個是這類誤報、只有 1 個是真的；而真正未使用的 `nav.openMenu`、`nav.closeMenu` 反而因為被動態鍵規則排除，沒被那份腳本列出，是用 grep 另外找到的。這說明自動判斷未使用鍵不可靠）。目前**沒有**未使用鍵的自動檢查，之後若累積太多再手動用腳本找 |
 | 2.6 檢查自動化（方案 B） | ✅ 已設定、**尚未實際部署驗證** | 新增 `vercel.json`：`"buildCommand": "npm run check && npm run build"`。之後每次部署（push 後）Vercel 會先跑 `check`（內容對照 + lint + 型別），沒過就不建置、不部署。本機完整流程（`check` + `build`）約 1.5 分鐘。**重要**：Vercel 建置失敗時，**既有的正式站台會繼續維持舊版**，不會下線。**風險 / 限制**：我無法在本機模擬 Vercel 的 Linux 環境，第一次 push 後請看 Vercel 部署日誌確認 `check` 在雲端也通過；若因環境差異失敗，刪除 `vercel.json` 即可回到原本行為。已放棄 GitHub Actions（見討論：Vercel 已自動建置，且一個人開發用方案 B 更簡單） |
 
 **2.6 的部署失敗與修正（2026-11-25）**：啟用 `vercel.json` 後的第一次部署失敗（exit 2）。**根因不是 Node 版本**（我和你當時都先猜是它），而是 `nuxt typecheck` 的結果**依環境不同**：Vercel 上 `@nuxt/image` 自動切成 `vercel` provider，其型別不允許 `format` 修飾子，而本機用 `ipx` 允許，所以 `Lightbox.vue:67`、`Stage.vue:104` 兩處的 `format` 在本機通過、在 Vercel 報 `TS2353`。**重現**：本機設 `VERCEL=1` 後出現一模一樣的兩個錯誤與行號。**為何安全**：Vercel provider 原始碼只產生 `url`、`w`、`q` 三個參數，`format`（與 `height`）在正式環境本來就被忽略，所以拿掉不改變線上網址。**修正**：①移除這兩處 `format`（並更新 `Lightbox.vue` 的註解）；②新增 `scripts/typecheck.mjs`，讓 `npm run typecheck` 自帶 `VERCEL=1`，本機與部署用同一組型別。**驗證**：`npm run check` 通過；`nuxt build` 成功；**負向測試**：把 `format` 放回去，**本機**現在會失敗（exit 2），還原後恢復。**限制**：尚未在 Vercel 實際部署驗證；本機的 `ipx` 預覽（`npm run preview`）的 3D 貼圖與燈箱預載不再指定 webp/avif（只影響本機預覽，不影響線上）。這也推翻了我先前的判斷：「第一次 push 要看雲端是為了 Linux 差異」——實際是 image provider 差異。
 
 **未解決 / 注意**
-- ✅ 2.5 發現的兩處全形冒號問題（`AppHeader.vue:110`、`legal/[slug].vue:19`）已處理（經你同意）：沒有改你原有的文字，只新增 `common.colon`（中、日為 `：`，英為 `: `），兩處改用它。渲染驗證：`/legal/privacy` 中文「最後更新：」、英文「Last updated: 」、日文「最終更新：」。`AppHeader` 的 sr-only 文字用同一個鍵，但我沒有單獨檢查它的渲染結果。同時把 `：` 從 lint 忽略樣式移除，之後再有寫死的全形冒號會被攔下。**尚未 commit**
+- ✅ 2.5 發現的兩處全形冒號問題（`AppHeader.vue:110`、`legal/[slug].vue:19`）已處理（經你同意）：沒有改你原有的文字，只新增 `common.colon`（中、日為 `：`，英為 `: `），兩處改用它。渲染驗證：`/legal/privacy` 中文「最後更新：」、英文「Last updated: 」、日文「最終更新：」。`AppHeader` 的 sr-only 文字用同一個鍵，但我沒有單獨檢查它的渲染結果。同時把 `：` 從 lint 忽略樣式移除，之後再有寫死的全形冒號會被攔下。
 - 2.1 的「重複鍵」是逐行掃描，只適用目前這種一行一鍵的排版；若有人把 JSON 改成壓縮成單行，這項檢查會失效（其他三項不受影響）。
 - Vercel Build Command 啟用後，**任何檢查失敗都會擋住新的部署**（舊版仍在線）。目前 lint 有 6 個警告（`vue/no-template-shadow`），警告不會擋；只有錯誤才會擋。
 
-### 第三階段：開發規範（草稿完成，**待你審閱**；尚未 commit）
+### 第三階段：開發規範（草稿完成，**待你審閱**）
 
 | 項目 | 狀態 | 內容 |
 |---|---|---|
@@ -71,33 +70,33 @@
 
 ### 第四階段：一致性與可維護性（進行中）
 
-#### R7（2026-11-26，尚未 commit）
+#### R7（2026-11-26）
 
 - **修改**：新增 `composables/useSeo.ts`（`useSiteUrl`、`usePageUrl`、`usePageSeo`；`usePageUrl` 由 `useData.ts` 搬入）；`data/site.ts` 新增 `pageTitle`、`author`；8 個頁面 / 元件與 layout 改用。
 - **驗證**：`npm run check` 通過、`nuxt build` 成功。修改前後各擷取 **132 頁**（三語 sitemap 全部頁面＋首頁、筆記列表、經歷、404），比對結果 **132 頁完全一致**（含 `<title>`、`<meta>`、canonical、hreflang、JSON-LD、`<body>`，且 `<head>` 標籤順序也相同）。比對時只排除每次建置都會變的內容：資產雜湊、建置 ID、行內 runtime config、payload、`<style>` 內容，以及 scoped CSS 的 `data-v-` 識別碼（原始碼一改就會換）。**負向對照**：在副本中竄改一個標題與一段內容，腳本兩個都抓到。**限制**：`<style>` 內容不在比對範圍（本次沒有改任何樣式）；比對的是本機 `ipx` 建置，不是 Vercel。
 - **更正原建議**：報告原本建議「`useSiteConfig()` + `titleTemplate`」，查原始碼後**不採用**：`useSiteConfig().url` 有多個來源依優先序覆蓋（請求網域、config、i18n、環境變數），正規化只補 `https`、不處理尾斜線，且來自 `@nuxtjs/sitemap` 的間接依賴；`titleTemplate` 只作用於 `<title>`，`og:title` 仍需自行加後綴（依 unhead 行為判斷，未實測）。改用約 15 行的自有函式。
 - **刻意未改**：首頁標題組法、`nuxt.config.ts` 的 `siteUrl`、footer 版權文字（屬文案、格式不同）、部落格頁的預設分享圖（只有兩處）。
 
-#### R5（2026-11-26，尚未 commit）
+#### R5（2026-11-26）
 
 - **決定**：方案 C（不改視覺）。`tailwind.config.ts` 的 `fontFamily` 新增 `heading: [HEADING_FONT]`（沿用既有常數）；`error.vue` 的 404 大數字移除 `font-heading`，維持原本實際顯示的 Inter。
 - **驗證**：`npm run check` 通過、`nuxt build` 成功；建置出的 CSS 出現 `.font-heading{font-family:Barlow,…}`。修改前後在瀏覽器逐一讀取有文字的元素的實際 `font-family` 與 `font-weight`（首頁、`/en`、作品列表、案例頁、經歷 zh / ja、聯絡、404，共 8 頁），**8 頁的結果完全相同**；404 大數字前後皆為 `Inter 600`。**限制**：以 1280px 寬、亮 / 暗主題依瀏覽器預設量測一次；比對的是字型與字重，沒有做像素級截圖比對。
 - **剩餘**：標題字型堆疊在 `main.css` 仍有 3 份複製，併入 R9。有 14 處同時寫了字級 class 與 `font-heading`（兩者指定同一字型），無害但重複。
 
-#### R9 A～C（2026-11-26，尚未 commit）
+#### R9 A～C（2026-11-26）
 
 - **修改**：`main.css` 的 3 份標題字型堆疊改為 `theme('fontFamily.heading')`；CSS 內 14 處品牌橘寫死值改為 `theme('colors.lab.signal / x%')`（10 處帶透明度）或 `var(--lab-signal)`（4 處不透明）；`--lab-signal` 改由 `theme()` 提供；刪除沒人引用的 `--lab-signal-ink`、`--lab-on-dark`、`--lab-on-dark-muted`。涉及 `main.css`、`About.vue`、`Space.vue`、`experience.vue`。
 - **驗證**：`npm run check` 通過、`nuxt build` 成功；比對修改前後全部產出 CSS（各 944 條規則），沒有殘留 `theme(`。允許「刪 3 個變數、`var(--lab-signal)` 等同 `#ff5b1f`、scoped `@keyframes` 名稱雜湊、規則內宣告順序」之後**完全相同**；負向對照（把一個透明度改 1/255）能被偵測。
 - **更正**：計畫寫的通過標準「唯一差異是少了 3 個變數」不精確，4 個不透明處改用 `var(--lab-signal)` 也會讓產出文字不同（值相同）。另外報告原建議的 `--lab-signal-rgb` 通道變數不需要，`theme()` 就能表達透明度。
 - **剩餘**：3D 亮色主題色維持現狀（見下方 D）。
 
-#### R9 D（2026-11-26，尚未 commit）
+#### R9 D（2026-11-26）
 
 - **修改**：新增 `app/lib/palette.ts`（`SIGNAL = '#FF5B1F'`），`tailwind.config.ts`、`space-scene.ts`（以 `parseInt` 轉回原本的數字色碼，下游用法不變）、`Monument.vue` 改由它讀取。
 - **驗證**：`npm run check` 通過、`nuxt build` 成功；修改前後全部 CSS（944 條規則）與首頁 SVG 備援的 420 個 polygon **零差異**；瀏覽器目視首頁 3D 與修改前一致。**反向測試**：暫時把 `SIGNAL` 改成綠色後建置，CSS 16 條規則與 SVG 28 個 polygon 全部變綠、原橘色 0 筆；3D 的門光、碎塊外框跟著變綠，暗色主題下階梯嵌條也變綠；已還原，還原後建置結果與基準零差異。
 - **反向測試發現的範圍限制**：**亮色主題**下 3D 階梯嵌條仍是原色，因為 `applyTheme` 寫死 `0xb83d0e`（對應 `theme.css` 的 signal-ink）；亮色頁面的小標籤文字也由 `theme.css` 決定。所以改品牌橘要改三處：`palette.ts`、`theme.css`、`applyTheme`。
 
-#### R8（2026-11-26，尚未 commit）
+#### R8（2026-11-26）
 
 - **按鈕**：`main.css` 新增 `.btn`、`.btn-primary`、`.btn-outline`、`.btn-outline-signal`；移除 6 個檔案的 `const btn` 與重複配色字串；內距、字級、`font-medium`、`text-white` 保留在使用處，4 種尺寸不變。
 - **UiChip**：移除 `tone` 屬性與未使用的 5 種色調，外觀不變。
@@ -108,7 +107,7 @@
 
 ### 第五階段：架構與效能（進行中）
 
-#### R10 效能部分（2026-11-26，尚未 commit）
+#### R10 效能部分（2026-11-26）
 
 - **量測**：`Stage.vue` 的 `onFrame` 超過約定門檻（> 2ms），耗時集中在「寫 `--guide-x` 之後讀 `#about` 位置、再寫 `--guide-start`」這兩行。
 - **A/B（同一次建置、3 回合輪流；`onFrame` ＋強制樣式與版面重算，捲動時平均 / p95）**：現況 21.3 / 36.6ms；值沒變就不寫 12.3 / 31.1ms；變數改寫在引導線上並先讀後寫 2.6 / 5.2ms。
@@ -121,12 +120,23 @@
 - **更正原判斷**：原報告只指出 `getBoundingClientRect` 的成本；實驗顯示把 CSS 變數寫在整個首頁外層也是做法上的問題（外層約 492 個元素）。`progress()`（平均 0.15～0.76ms）與 `MagnetText`（0.28ms，L6）低於門檻，**不修改**。
 - **剩餘**：`Stage` 現在多依賴 `.archive-axis`、`.notes-guide` 兩個 class；selector 集中成常數並在找不到時警告、`'game-together'` 兩處寫死，尚未處理。
 
+#### R10 耦合部分（2026-11-30）
+
+- **修改**：`Stage.vue` 依賴的外部元素集中在 `SPACE`、`PARTS` 兩個常數；3D 建立後，開發環境找不到任何一個會 `console.warn`（正式建置不含這段）。預設選取的作品與 3D 的大門改為讀 `projects[0]`，移除兩處寫死的 `'game-together'`。耦合本身刻意保留（不改用 props / provide）。
+- **行為差異**：以後調整作品順序，預設選取與大門會跟著第一筆走（目前第一筆仍是 `game-together`，三語相同）。
+- **驗證**：`npm run check` 通過、`npm run build` 成功，client bundle 沒有警告字串。
+  - 修改前後的伺服器 HTML（`/`、`/en`、`/ja`、兩個 `?project=` 網址；排除建置雜湊與 payload）**完全相同**；負向對照（選取不同作品）能被偵測。
+  - 同一視窗大小、6 個捲動位置，引導線、3D 標籤座標與選取狀態前後相同。第一輪比對有差異，重量時加記幀率與滑鼠事件（約 60 幀、沒有事件）後完全相同；第一輪差異的原因沒有確認（推測是滑鼠移到作品清單上觸發預覽）。
+  - 從案例頁的返回連結回首頁，該作品仍被選取。
+  - 開發環境正常時沒有警告；暫時改掉 `.archive-axis` 的名稱後出現 `elements not found: #about .archive-axis`，已還原。
+- **限制**：警告只在開發環境且 3D 有載入時出現；沒有任何已發布文章時，筆記區塊不存在也會警告（未實測）。
+
 ### 其餘階段
 
 | # | 項目 | 狀態 |
 |---|---|---|
-| R5、R7、R8、R9 | 一致性與可維護性重構 | ✅ 第四階段完成（R8 尚未 commit） |
-| R10 | 架構與效能 | 🔶 效能部分已修改（尚未 commit）；耦合部分待處理 |
+| R5、R7、R8、R9 | 一致性與可維護性重構 | ✅ 第四階段完成 |
+| R10 | 架構與效能 | ✅ 效能與耦合部分皆已修改 |
 | L6 | `MagnetText` 讀寫交錯 | ✅ 已量測，不需修改 |
 | L7 | `v-reveal` 水合閃爍 | ⏳ 尚未量測 |
 | 測試 | ⏳ 第六階段 |
@@ -201,12 +211,12 @@ content/        zh 在根，en/ja 各一個子目錄；每個語言一個 collec
 | R2 | ✅ 已修復：兩篇文章缺 en/ja，切語言 404、hreflang 指向 404 | 可靠性 / 可擴充 | 🔴 缺陷 | 高 | 已補翻譯；防線腳本待做 |
 | R3 | ✅ 已修復：三處寫死英文，沒走 i18n | 一致性 | 🔴 缺陷 | 中 | 已完成 |
 | R4 | ✅ 已修復：contact 送出沒有逾時，對話框可能被鎖死 | 可靠性 | 🟠 風險 | 中 | 已完成（`.env.example` 待補） |
-| R5 | ✅ 已修復：`font-heading` class 沒有定義（15 處使用） | 一致性 | 🔴 缺陷（輕微視覺） | 低～中 | 已完成，採方案 C（尚未 commit） |
+| R5 | ✅ 已修復：`font-heading` class 沒有定義（15 處使用） | 一致性 | 🔴 缺陷（輕微視覺） | 低～中 | 已完成，採方案 C |
 | R6 | 沒有 lint / 型別檢查 / 測試；依賴與環境衛生 | 可測試 / 可維護 | 🟡 技術債 | 中 | 立即（工具）＋後續（測試） |
-| R7 | ✅ 已修復：站台網址、SEO meta、JSON-LD 作者名重複 | 可維護 | 🟡 技術債 | 中 | 已完成（尚未 commit） |
-| R8 | ✅ 已完成：按鈕 / chip / 石板卡片的重複外觀 | 一致性 | 🟡 技術債 | 中 | 已完成（尚未 commit） |
-| R9 | ✅ 已完成（A～D）：Design Token 外洩 | 一致性 | 🟡 技術債 | 中 | 已完成（尚未 commit）；3D 亮色主題色刻意維持 |
-| R10 | Stage ↔ Space / About / Notes 靠 CSS selector 暗中耦合，且每幀讀版面 | 可維護 / 效能 | 🟡 技術債＋⚪ | 中 | 後續 |
+| R7 | ✅ 已修復：站台網址、SEO meta、JSON-LD 作者名重複 | 可維護 | 🟡 技術債 | 中 | 已完成 |
+| R8 | ✅ 已完成：按鈕 / chip / 石板卡片的重複外觀 | 一致性 | 🟡 技術債 | 中 | 已完成 |
+| R9 | ✅ 已完成（A～D）：Design Token 外洩 | 一致性 | 🟡 技術債 | 中 | 已完成；3D 亮色主題色刻意維持 |
+| R10 | ✅ 已修改：Stage ↔ Space / About / Notes 靠 CSS selector 暗中耦合，且每幀讀版面 | 可維護 / 效能 | 🟡 技術債＋⚪ | 中 | 已完成；耦合刻意保留，改為壞了會警告 |
 | — | 其餘低嚴重度項目 | 各面向 | 見 §4 | 低 | 見 §4 |
 
 > 嚴重度是依「面試官有沒有機會看到」＋「修改成本」排的，不是依「程式碼多醜」。
@@ -510,9 +520,9 @@ content/        zh 在根，en/ja 各一個子目錄；每個語言一個 collec
 
 ---
 
-### R10　`Stage` ↔ `Space` / `About` / `Notes`：暗中耦合與每幀讀版面　🟡 中（⚪ 效能）→ 後續
+### R10　`Stage` ↔ `Space` / `About` / `Notes`：暗中耦合與每幀讀版面　🟡 中（⚪ 效能）→ ✅ 已修改
 
-> **進度**：效能部分已量測並修改，見 §0.0 第五階段。以下是修改前的原始審查內容。
+> **進度**：已修改（效能、selector 警告、寫死的 slug），見 §0.0 第五階段。以下是修改前的原始審查內容。
 
 - **面向**：可維護性、可擴充性、可靠性（效能）
 - **位置**：`components/space/Stage.vue:36-72`、`components/home/Space.vue:207`、`About.vue:37`、`Notes.vue:18`

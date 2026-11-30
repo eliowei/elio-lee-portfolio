@@ -14,7 +14,7 @@ const localePath = useLocalePath()
 // Selection lives in useState so Back restores it; the case study's return link passes ?project=<slug>.
 const route = useRoute()
 const fromQuery = typeof route.query.project === 'string' && projects.some(p => p.slug === route.query.project) ? route.query.project : null
-const selected = useState<string>('space-selected', () => 'game-together')
+const selected = useState<string>('space-selected', () => projects[0]!.slug)
 const preview = useState<string | null>('space-preview', () => null)
 if (fromQuery) selected.value = preview.value = fromQuery
 

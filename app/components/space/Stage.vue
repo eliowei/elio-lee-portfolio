@@ -18,6 +18,13 @@ const labelEls = ref<Record<string, HTMLElement | null>>({})
 const readout = ref<HTMLElement>()
 const img = useImage()
 
+// Elements owned by other components (Space, About, Notes). Renaming one of them means updating it here.
+const SPACE = '[data-space]'
+const PARTS = {
+  about: '#about', axis: '#about .archive-axis', works: '#works',
+  approach: '[data-archive-approach]', notes: '[data-notes]', notesGuide: '.notes-guide',
+} as const
+
 const stations = projects.map(p => ({ slug: p.slug, code: p.code, title: p.title, accent: p.accent }))
 
 let scene: SpaceScene | undefined
@@ -42,10 +49,10 @@ function onFrame(info: FrameInfo) {
     lastArchiveReady = info.archiveReady
     emit('archiveReady', info.archiveReady)
   }
-  const wrap = host.value?.closest<HTMLElement>('[data-space]')
-  const about = wrap?.querySelector<HTMLElement>('#about')
-  const axis = about?.querySelector<HTMLElement>('.archive-axis')
-  const notesGuide = wrap?.querySelector<HTMLElement>('.notes-guide')
+  const wrap = host.value?.closest<HTMLElement>(SPACE)
+  const about = wrap?.querySelector<HTMLElement>(PARTS.about)
+  const axis = wrap?.querySelector<HTMLElement>(PARTS.axis)
+  const notesGuide = wrap?.querySelector<HTMLElement>(PARTS.notesGuide)
 
   // Read all layout first, then write: a read after a style write makes the browser recalculate on the spot.
   const aboutTop = about?.getBoundingClientRect().top ?? 0
@@ -70,13 +77,13 @@ function onFrame(info: FrameInfo) {
 
 // 0 at the top of the space, 1 once the project space fills the viewport.
 function progress() {
-  const wrap = host.value?.closest('[data-space]')
+  const wrap = host.value?.closest(SPACE)
   if (!wrap) return 0
-  const approach = wrap.querySelector('[data-archive-approach]')
+  const approach = wrap.querySelector(PARTS.approach)
   const arrival = approach ? Math.min(Math.max(-approach.getBoundingClientRect().top / Math.max(approach.clientHeight, 1), 0), 1) : 0
-  const notes = wrap.querySelector('[data-notes]')
+  const notes = wrap.querySelector(PARTS.notes)
   const notesProgress = notes ? Math.min(Math.max((innerHeight * 0.75 - notes.getBoundingClientRect().top) / (innerHeight * 0.75), 0), 1) : 0
-  const works = wrap.querySelector('#works')
+  const works = wrap.querySelector(PARTS.works)
   const worksProgress = works ? Math.min(Math.max(-works.getBoundingClientRect().top / Math.max(works.clientHeight, 1), 0), 1) : 0
   return Math.min(Math.max(-wrap.getBoundingClientRect().top / (innerHeight * 0.85), 0), 1) + worksProgress + arrival + notesProgress
 }
@@ -93,7 +100,15 @@ function stop() {
   status.value = 'static'
   lastArchiveReady = undefined
   emit('archiveReady', true)
-  host.value?.closest('[data-space]')?.removeAttribute('data-scene-ready')
+  host.value?.closest(SPACE)?.removeAttribute('data-scene-ready')
+}
+
+// A missing element fails silently (a guide line or part of the camera path stops working), so say so while developing.
+// `notes` / `notesGuide` are also absent when there is no published article.
+function warnMissing() {
+  const wrap = host.value?.closest(SPACE)
+  const missing = wrap ? Object.values(PARTS).filter(s => !wrap.querySelector(s)) : [SPACE]
+  if (missing.length) console.warn(`[SpaceStage] elements not found: ${missing.join(', ')}`)
 }
 
 async function start() {
@@ -106,11 +121,11 @@ async function start() {
       reduced: !!motion?.matches,
       onLost: stop,
       onFrame,
-      stations: projects.map((p) => {
+      stations: projects.map((p, i) => {
         const cover = projectImages[p.slug]?.cover
         return {
           slug: p.slug,
-          featured: p.slug === 'game-together',
+          featured: i === 0, // the first project in data/home.ts gets the larger gate
           texture: cover ? img(cover.src, { width: 640 }) : '',
           aspect: cover ? cover.w / cover.h : 16 / 10,
         }
@@ -120,7 +135,8 @@ async function start() {
     scene.focus(props.preview)
     scene.focusNote(props.activeNote)
     status.value = 'ready'
-    host.value.closest('[data-space]')?.setAttribute('data-scene-ready', '')
+    host.value.closest(SPACE)?.setAttribute('data-scene-ready', '')
+    if (import.meta.dev) warnMissing()
   }
   catch (err) {
     console.warn('[SpaceStage] WebGL unavailable, showing the static drawing.', err)
