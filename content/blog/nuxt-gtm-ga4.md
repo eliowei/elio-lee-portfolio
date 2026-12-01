@@ -1,8 +1,8 @@
 ---
 title: 在 Nuxt 網站導入 GTM 與 GA4：從載入腳本到自訂事件
-description: 記錄在個人品牌網站導入 Google Tag Manager 與 GA4 的做法，包含 Cookie 同意後才載入、避免 GA4 重複計算，以及用 dataLayer 追蹤專案與聯絡行為。
+description: 記錄在個人品牌網站導入 Google Tag Manager 與 GA4 的做法，包含依訪客地區決定 Cookie 同意流程、避免 GA4 重複計算，以及用 dataLayer 追蹤專案與聯絡行為。
 date: 2026-07-30
-updated: 2026-11-04
+updated: 2026-12-01
 category: case
 tags: [GTM, GA4, Nuxt]
 readingTime: 8
@@ -46,7 +46,7 @@ const gtm = useScriptGoogleTagManager({
   scriptOptions: { trigger: 'manual' },
 })
 
-// 訪客同意之後才呼叫
+// 確定可以載入之後才呼叫（見下方的同意流程）
 gtm.load()
 ```
 
@@ -58,21 +58,62 @@ GTM 容器裡已經放了 GA4 的 Google tag，如果網站又自己載一份 gt
 
 這也是我在這個過程中最容易忽略的一點：兩邊都能載 GA4，但只能選一邊。
 
-## Cookie 同意：沒同意就不載入、不送事件
+## Cookie 同意：依地區決定怎麼載入
 
-追蹤訪客行為前，可能需要先取得同意，所以我做了一個 Cookie 橫幅和 `useConsent` composable，把選擇存在 `localStorage`：
+一開始我讓所有訪客都要先按同意，才載入 GTM。但按拒絕或沒有回應的訪客完全看不到資料，很難判斷網站該怎麼改善。後來改成依地區處理：
+
+| 訪客 | 做法 |
+|---|---|
+| 歐盟、冰島、列支敦斯登、挪威、英國、瑞士，或判斷不出地區 | 顯示「同意／拒絕」，同意後才載入 |
+| 其他地區 | 進站直接載入，顯示只有一個按鈕的提示 |
+| 曾經做過選擇 | 照原本的選擇，按過拒絕就不載入 |
+
+這是我依自己網站的情況做的取捨：地區是用 IP 判斷，可能出錯，也不代表這樣就符合所有地區的法規。
+
+網站部署在 Vercel，請求標頭會附上訪客的國家，所以只要一支很小的接口：
 
 ```ts
-const decide = (next: 'granted' | 'denied') => {
-  localStorage.setItem('cookie-consent', next)
-  if (next === 'granted') nuxtApp.$analytics.load()
-  else nuxtApp.$analytics.stop()
+// server/api/geo.get.ts
+export default defineEventHandler((event) => {
+  setHeader(event, 'cache-control', 'no-store') // 不能快取，否則下一位訪客會拿到別人的國家
+  return { country: getHeader(event, 'x-vercel-ip-country') ?? '' }
+})
+```
+
+前端拿到國家代碼後比對清單。查詢失敗或沒有這個標頭（例如本機開發）時，一律當成需要同意。
+
+### 事件比地區查詢早到
+
+查地區是非同步的，但像 `project_view` 這種事件一進頁面就會發生。如果結果出來前的事件直接丟掉，允許追蹤的訪客也會少掉第一筆；直接送出，又可能在還沒取得同意時就記錄。所以我讓 plugin 先把事件放進佇列：
+
+```ts
+// plugins/analytics.client.ts
+let state: 'pending' | 'on' | 'off' = 'pending'
+let queue: object[] = []
+
+function push(entry: object) {
+  if (state === 'on') send(entry)
+  else if (state === 'pending') queue.push(entry) // 還不知道能不能送，先放著
+}
+
+function load() {
+  state = 'on'
+  if (!loaded) {
+    loaded = true
+    gtm.load()
+  }
+  queue.forEach(send) // 可以送了，補送之前的事件
+  queue = []
+}
+
+function discard() {
+  state = 'off'
+  queue = [] // 不能送，直接丟掉
 }
 ```
 
-- 訪客同意：才呼叫 `load()` 載入 GTM。下次再來，頁面載入時會讀取已存的選擇，是 `granted` 就自動載入。
-- 訪客拒絕或撤回：呼叫 `stop()`，設定 GA 官方的停用開關 `ga-disable-<GA4 ID>`，並把已經寫入的 `_ga` Cookie 清掉。
-- 訪客改變主意：頁尾有「Cookie 設定」，可以隨時重新打開橫幅。
+- 訪客拒絕或撤回：呼叫 `stop()`，除了丟掉事件，也設定 GA 官方的停用開關 `ga-disable-<GA4 ID>`，並把已經寫入的 `_ga` Cookie 清掉。
+- 訪客改變主意：需要選擇的訪客和做過選擇的訪客，可以從頁尾的「Cookie 設定」重新打開橫幅。
 
 ## 自訂事件：把追蹤集中在一個地方
 
@@ -81,10 +122,8 @@ const decide = (next: 'granted' | 'denied') => {
 ```ts
 function track(event: AnalyticsEvent, params: Record<string, string | number> = {}) {
   if (!import.meta.client) return
-  // 沒有同意就不送
-  if (localStorage.getItem(CONSENT_KEY) !== 'granted') return
-  window.dataLayer ||= []
-  window.dataLayer.push({ event, locale: locale.value, ...params })
+  // 要送出、暫存或丟棄，交給 plugin 決定
+  nuxtApp.$analytics.push({ event, locale: locale.value, ...params })
 }
 ```
 
@@ -139,9 +178,9 @@ GA4 不會自動把自訂參數放進報表。到「管理 → 自訂定義」�
 
 **5. 預覽測試，再發布**
 
-用 GTM 的預覽模式開網站，並搭配 GA4 的 DebugView 確認。因為網站要同意才會載入 GTM，測試時要先按同意 Cookie，不然看不到任何事件。確認參數都有帶進去，再提交發布，沒發布的話正式站不會生效。
+用 GTM 的預覽模式開網站，並搭配 GA4 的 DebugView 確認。在需要同意的地區（本機開發沒有國家標頭，也算在內）要先按同意 Cookie，之前按過拒絕的話要到頁尾「Cookie 設定」改選，不然看不到任何事件。確認參數都有帶進去，再提交發布，沒發布的話正式站不會生效。
 
-常見的問題：事件有觸發但參數是空的，多半是資料層變數名稱拼錯或大小寫不一致；完全沒有事件，先確認有同意 Cookie，以及容器有發布。
+常見的問題：事件有觸發但參數是空的，多半是資料層變數名稱拼錯或大小寫不一致；完全沒有事件，先確認沒有停在拒絕或尚未同意的狀態，以及容器有發布。
 
 ## 這次學到的事
 
@@ -150,4 +189,5 @@ GA4 不會自動把自訂參數放進報表。到「管理 → 自訂定義」�
 - GA4 只能由一邊載入，GTM 和網站同時載會重複計算。
 - 資料要進到 GA4，三段都要通：程式推進 `dataLayer`、GTM 的觸發與代碼、GA4 的自訂維度。只有前端是不夠的。
 - 同意機制要同時管兩件事：載入腳本、送出事件。撤回時也要把已經寫入的 Cookie 清掉。
+- 同意與否要非同步決定時，事件的時序要一起處理：先暫存，確定可以才送。
 - 把追蹤邏輯包成 composable，元件會乾淨很多，之後改名或調整也只要改一個地方。

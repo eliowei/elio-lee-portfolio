@@ -197,6 +197,8 @@
     "label": "Cookie consent",
     "title": "Cookies and analytics",
     "body": "I use Google Analytics to see which projects and notes get read. It only loads if you agree, and the data is never used for advertising.",
+    "notice": "This site uses cookies to analyse traffic and improve your experience.",
+    "ok": "Got it",
     "accept": "Accept",
     "reject": "Decline",
     "policy": "Privacy policy"

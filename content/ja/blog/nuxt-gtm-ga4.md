@@ -1,8 +1,8 @@
 ---
 title: Nuxt サイトに GTM と GA4 を導入する：スクリプトの読み込みからカスタムイベントまで
-description: 個人ブランドサイトに Google Tag Manager と GA4 を導入した方法を記録します。Cookie の同意後にだけ読み込む仕組み、GA4 の二重計測の回避、dataLayer を使ったプロジェクト閲覧とお問い合わせの計測を含みます。
+description: 個人ブランドサイトに Google Tag Manager と GA4 を導入した方法を記録します。訪問者の地域に応じた Cookie 同意の流れ、GA4 の二重計測の回避、dataLayer を使ったプロジェクト閲覧とお問い合わせの計測を含みます。
 date: 2026-07-30
-updated: 2026-11-04
+updated: 2026-12-01
 category: case
 tags: [GTM, GA4, Nuxt]
 readingTime: 8
@@ -46,7 +46,7 @@ const gtm = useScriptGoogleTagManager({
   scriptOptions: { trigger: 'manual' },
 })
 
-// 訪問者が同意してから呼ぶ
+// 読み込んでよいと決まってから呼ぶ（下の同意の流れを参照）
 gtm.load()
 ```
 
@@ -58,21 +58,62 @@ GTM コンテナにはすでに GA4 の Google タグが入っています。サ
 
 作業の中で最も見落としやすかった点です。どちらからでも GA4 は読み込めますが、読み込むのは片方だけにします。
 
-## Cookie の同意：同意がなければ読み込まず、イベントも送らない
+## Cookie の同意：地域に応じて読み込み方を変える
 
-訪問者の行動を計測する前に同意が必要な場合があるので、Cookie のバナーと `useConsent` composable を作り、選択を `localStorage` に保存しました：
+最初は、すべての訪問者が「同意する」を押すまで GTM を読み込まないようにしていました。しかし、拒否した人や応答しない人のデータはまったく見えず、サイトのどこを改善すべきか判断しにくい状態でした。そこで地域ごとに扱いを変えました：
+
+| 訪問者 | 扱い |
+|---|---|
+| EU、アイスランド、リヒテンシュタイン、ノルウェー、英国、スイス、または地域不明 | 「同意する／拒否する」を表示し、同意後に読み込む |
+| その他の地域 | 開いた時点で読み込み、ボタンが 1 つだけのお知らせを表示する |
+| 以前に選択した人 | 保存した選択に従う。拒否した場合は読み込まない |
+
+これは自分のサイトの状況に合わせた判断です。地域は IP アドレスから判定するので誤ることがあり、この方法ですべての地域の法律を満たすという意味でもありません。
+
+サイトは Vercel で動いていて、リクエストヘッダーに訪問者の国が付くため、ごく小さな API で足ります：
 
 ```ts
-const decide = (next: 'granted' | 'denied') => {
-  localStorage.setItem('cookie-consent', next)
-  if (next === 'granted') nuxtApp.$analytics.load()
-  else nuxtApp.$analytics.stop()
+// server/api/geo.get.ts
+export default defineEventHandler((event) => {
+  setHeader(event, 'cache-control', 'no-store') // キャッシュしない。次の訪問者に別の人の国が返ってしまう
+  return { country: getHeader(event, 'x-vercel-ip-country') ?? '' }
+})
+```
+
+フロントエンドは国コードをリストと照合します。取得に失敗した場合やヘッダーがない場合（ローカル開発など）は、同意が必要として扱います。
+
+### 地域の判定よりイベントが先に来る
+
+地域の問い合わせは非同期ですが、`project_view` のようなイベントはページを開いた直後に発生します。判定前のイベントを捨てると、計測できる訪問者でも最初の 1 件が失われます。すぐに送ると、同意の前に記録してしまうおそれがあります。そこで plugin でいったんキューに入れます：
+
+```ts
+// plugins/analytics.client.ts
+let state: 'pending' | 'on' | 'off' = 'pending'
+let queue: object[] = []
+
+function push(entry: object) {
+  if (state === 'on') send(entry)
+  else if (state === 'pending') queue.push(entry) // まだ判断できないので保持する
+}
+
+function load() {
+  state = 'on'
+  if (!loaded) {
+    loaded = true
+    gtm.load()
+  }
+  queue.forEach(send) // 送ってよいので、保持していた分を送る
+  queue = []
+}
+
+function discard() {
+  state = 'off'
+  queue = [] // 送れないので破棄する
 }
 ```
 
-- 同意した場合：`load()` で GTM を読み込みます。次回以降は、ページ読み込み時に保存済みの選択を読み取り、`granted` なら自動で読み込みます。
-- 拒否または撤回した場合：`stop()` が GA 公式のオプトアウト用スイッチ `ga-disable-<GA4 ID>` を設定し、すでに書き込まれた `_ga` Cookie を削除します。
-- 気が変わった場合：フッターに「Cookie 設定」があり、いつでもバナーを開き直せます。
+- 拒否または撤回した場合：`stop()` がイベントを破棄し、GA 公式のオプトアウト用スイッチ `ga-disable-<GA4 ID>` を設定して、すでに書き込まれた `_ga` Cookie を削除します。
+- 気が変わった場合：選択を求められる訪問者と選択したことがある訪問者は、フッターの「Cookie の設定」からバナーを開き直せます。
 
 ## カスタムイベント：計測を 1 か所にまとめる
 
@@ -81,10 +122,8 @@ const decide = (next: 'granted' | 'denied') => {
 ```ts
 function track(event: AnalyticsEvent, params: Record<string, string | number> = {}) {
   if (!import.meta.client) return
-  // 同意がなければ送らない
-  if (localStorage.getItem(CONSENT_KEY) !== 'granted') return
-  window.dataLayer ||= []
-  window.dataLayer.push({ event, locale: locale.value, ...params })
+  // 送るか、保持するか、破棄するかは plugin が決める
+  nuxtApp.$analytics.push({ event, locale: locale.value, ...params })
 }
 ```
 
@@ -139,9 +178,9 @@ GA4 はカスタムパラメータを自動ではレポートに表示しませ�
 
 **5. プレビューで確認してから公開する**
 
-GTM のプレビューモードでサイトを開き、GA4 の DebugView でも確認します。このサイトは同意後にだけ GTM を読み込むので、テスト時は先に Cookie バナーで同意してください。同意しないとイベントは 1 つも出ません。パラメータが正しく入っていることを確認したら、送信して公開します。公開するまで本番には反映されません。
+GTM のプレビューモードでサイトを開き、GA4 の DebugView でも確認します。同意が必要な地域（国ヘッダーがないローカル開発も含みます）では、先に Cookie バナーで同意してください。以前に拒否した場合は、フッターの「Cookie の設定」で選び直します。そうしないとイベントは 1 つも出ません。パラメータが正しく入っていることを確認したら、送信して公開します。公開するまで本番には反映されません。
 
-よくある問題：イベントは発火するのにパラメータが空なら、多くは変数名のつづりや大文字小文字の違いです。イベントがまったく出ないなら、同意したか、コンテナを公開したかを確認してください。
+よくある問題：イベントは発火するのにパラメータが空なら、多くは変数名のつづりや大文字小文字の違いです。イベントがまったく出ないなら、拒否や未同意のままになっていないか、コンテナを公開したかを確認してください。
 
 ## 今回学んだこと
 
@@ -150,4 +189,5 @@ GTM のプレビューモードでサイトを開き、GA4 の DebugView でも�
 - GA4 は片方からだけ読み込む。GTM とサイトの両方で読み込むと二重にカウントされる。
 - データが GA4 に届くには 3 段階がすべて通る必要がある：コードが `dataLayer` に送る、GTM のトリガーとタグ、GA4 のカスタムディメンション。フロントエンドだけでは足りない。
 - 同意の仕組みは、スクリプトの読み込みとイベントの送信の両方を管理する必要がある。撤回したときは、すでに書き込んだ Cookie も削除する。
+- 同意の判断が非同期になる場合は、イベントの順序も扱う必要がある。いったん保持し、許可されてから送る。
 - 計測のロジックを composable にまとめると、コンポーネントがずっとすっきりし、あとで名前を変えたり調整したりするときも 1 か所を直すだけで済む。

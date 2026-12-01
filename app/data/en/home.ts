@@ -165,7 +165,7 @@ export const projects: typeof zh.projects = [
       features: [
         { title: 'Case studies', body: 'Projects are presented as case study pages covering the design concept, visual style, colour palette and user experience.', points: ['Image gallery', 'Keyword tags', 'Scroll-in reveals', 'Project detail pages'] },
         { title: 'SEO and content management', body: 'Nuxt Content and meta settings improve search engine indexing and make content easier to maintain.', points: ['Sitemap', 'Meta Tags', 'Open Graph', 'Search indexing'] },
-        { title: 'Traffic analytics', body: 'Added Google Tag Manager and Google Analytics 4 to the site, loaded only after the visitor accepts cookies, learning to track traffic and user behaviour.', points: ['Cookie consent', 'Custom events', 'Privacy notice'] },
+        { title: 'Traffic analytics', body: 'Added Google Tag Manager and Google Analytics 4 to the site, with loading that depends on the visitor’s region (after consent in Europe, on arrival with a notice elsewhere), learning to track traffic and user behaviour.', points: ['Cookie consent', 'Custom events', 'Privacy notice'] },
         { title: 'Scroll-driven character', body: 'A hand-drawn character on the home page travels along a path as you scroll. You can also poke it, or pick it up and drag it around.', points: ['ScrollTrigger', 'SVG path', 'Drag physics', 'Click reactions'] },
         { title: 'Torn-paper transitions and motion', body: 'Pages change with a torn-paper animation, and opening a project from its card has its own entrance sequence. The animation is turned off when the system asks for reduced motion.', points: ['Page Transition', 'Reduced Motion', 'Responsive Layout'] },
       ],

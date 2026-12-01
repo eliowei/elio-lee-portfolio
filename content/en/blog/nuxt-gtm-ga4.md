@@ -1,8 +1,8 @@
 ---
 title: 'Adding GTM and GA4 to a Nuxt Site: From Loading the Script to Custom Events'
-description: How I added Google Tag Manager and GA4 to my personal brand site, including loading only after cookie consent, avoiding double-counted GA4 hits, and tracking project and contact interactions with the dataLayer.
+description: How I added Google Tag Manager and GA4 to my personal brand site, including a cookie consent flow that depends on the visitor’s region, avoiding double-counted GA4 hits, and tracking project and contact interactions with the dataLayer.
 date: 2026-07-30
-updated: 2026-11-04
+updated: 2026-12-01
 category: case
 tags: [GTM, GA4, Nuxt]
 readingTime: 8
@@ -46,7 +46,7 @@ const gtm = useScriptGoogleTagManager({
   scriptOptions: { trigger: 'manual' },
 })
 
-// call this only after the visitor agrees
+// call this only once loading is allowed (see the consent flow below)
 gtm.load()
 ```
 
@@ -58,21 +58,62 @@ The GTM container already holds the Google tag for GA4. If the site also loaded 
 
 This was the easiest thing to overlook in the whole process: both sides can load GA4, but only one of them should.
 
-## Cookie consent: no consent, no loading, no events
+## Cookie consent: loading depends on the region
 
-You may need consent before tracking visitor behaviour, so I built a cookie banner and a `useConsent` composable that stores the choice in `localStorage`:
+At first every visitor had to press "Accept" before GTM loaded. But visitors who declined, or didn't respond, left no data at all, which made it hard to judge what to improve. I changed it to depend on the region:
+
+| Visitor | What happens |
+|---|---|
+| EU, Iceland, Liechtenstein, Norway, United Kingdom, Switzerland, or unknown region | An accept / decline banner; GTM loads only after accepting |
+| Elsewhere | GTM loads on arrival, with a notice that has a single button |
+| Has chosen before | The saved choice applies; after declining, nothing loads |
+
+This is a trade-off I made for my own site: the region comes from the IP address, which can be wrong, and doing it this way doesn't mean it satisfies every region's law.
+
+The site runs on Vercel, which adds the visitor's country to the request headers, so a very small endpoint is enough:
 
 ```ts
-const decide = (next: 'granted' | 'denied') => {
-  localStorage.setItem('cookie-consent', next)
-  if (next === 'granted') nuxtApp.$analytics.load()
-  else nuxtApp.$analytics.stop()
+// server/api/geo.get.ts
+export default defineEventHandler((event) => {
+  setHeader(event, 'cache-control', 'no-store') // must not be cached, or the next visitor gets someone else’s country
+  return { country: getHeader(event, 'x-vercel-ip-country') ?? '' }
+})
+```
+
+The frontend checks the country code against a list. If the request fails or the header is missing (local development, for example), it is treated as needing consent.
+
+### Events arrive before the region does
+
+Looking up the region is asynchronous, but an event such as `project_view` happens as soon as the page opens. Dropping early events would lose the first one even for visitors who can be tracked; sending them straight away could record something before consent. So the plugin queues them first:
+
+```ts
+// plugins/analytics.client.ts
+let state: 'pending' | 'on' | 'off' = 'pending'
+let queue: object[] = []
+
+function push(entry: object) {
+  if (state === 'on') send(entry)
+  else if (state === 'pending') queue.push(entry) // not decided yet: hold it
+}
+
+function load() {
+  state = 'on'
+  if (!loaded) {
+    loaded = true
+    gtm.load()
+  }
+  queue.forEach(send) // allowed: send what was held
+  queue = []
+}
+
+function discard() {
+  state = 'off'
+  queue = [] // not allowed: drop it
 }
 ```
 
-- If the visitor agrees, `load()` loads GTM. On later visits the saved choice is read on page load, and `granted` loads it automatically.
-- If the visitor declines or withdraws, `stop()` sets GA's official opt-out switch, `ga-disable-<GA4 ID>`, and clears the `_ga` cookies already written.
-- If they change their mind, a "Cookie settings" link in the footer reopens the banner at any time.
+- If the visitor declines or withdraws, `stop()` drops the events, sets GA's official opt-out switch, `ga-disable-<GA4 ID>`, and clears the `_ga` cookies already written.
+- If they change their mind, visitors who are asked to choose, and visitors who have chosen, can reopen the banner from "Cookie settings" in the footer.
 
 ## Custom events: keep tracking in one place
 
@@ -81,10 +122,8 @@ Page views can't answer "what are visitors interested in", so I defined custom e
 ```ts
 function track(event: AnalyticsEvent, params: Record<string, string | number> = {}) {
   if (!import.meta.client) return
-  // no consent, no events
-  if (localStorage.getItem(CONSENT_KEY) !== 'granted') return
-  window.dataLayer ||= []
-  window.dataLayer.push({ event, locale: locale.value, ...params })
+  // the plugin decides whether to send, queue or drop it
+  nuxtApp.$analytics.push({ event, locale: locale.value, ...params })
 }
 ```
 
@@ -139,9 +178,9 @@ GA4 doesn't put custom parameters into reports automatically. Under "Admin → C
 
 **5. Preview, then publish**
 
-Open the site in GTM's preview mode and confirm in GA4's DebugView. The site only loads GTM after consent, so accept the cookie banner first when testing, or no events will appear. Once the parameters come through correctly, submit and publish; until you publish, the live site is unaffected.
+Open the site in GTM's preview mode and confirm in GA4's DebugView. In regions that need consent (including local development, which has no country header), accept the cookie banner first, and if you declined earlier, change it under "Cookie settings" in the footer, or no events will appear. Once the parameters come through correctly, submit and publish; until you publish, the live site is unaffected.
 
-Common problems: an event fires but its parameters are empty, usually a misspelt or wrongly capitalised variable name; no events at all, so check that you accepted cookies and that the container is published.
+Common problems: an event fires but its parameters are empty, usually a misspelt or wrongly capitalised variable name; no events at all, so check that you aren’t in a declined or not-yet-accepted state and that the container is published.
 
 ## What I learned
 
@@ -150,4 +189,5 @@ Common problems: an event fires but its parameters are empty, usually a misspelt
 - Only one side should load GA4; if both GTM and the site do, hits are counted twice.
 - For data to reach GA4, all three stages must work: the code pushing to the `dataLayer`, GTM's trigger and tag, and GA4's custom dimensions. The frontend alone isn't enough.
 - Consent has to govern two things: loading the script and sending events. Withdrawing should also clear the cookies already written.
+- When consent is decided asynchronously, event timing has to be handled too: hold events, and send them only once it’s allowed.
 - Wrapping tracking logic in a composable keeps components much cleaner, and renaming or adjusting later only touches one place.

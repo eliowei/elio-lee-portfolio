@@ -197,6 +197,8 @@
     "label": "Cookie 同意設定",
     "title": "Cookie 與流量分析",
     "body": "我想用 Google Analytics 了解哪些作品與筆記被閱讀。只有在你同意後才會載入，資料不會用於廣告。",
+    "notice": "本網站使用 Cookie 分析流量，以改善瀏覽體驗。",
+    "ok": "知道了",
     "accept": "同意",
     "reject": "拒絕",
     "policy": "隱私權政策"

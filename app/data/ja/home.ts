@@ -165,7 +165,7 @@ export const projects: typeof zh.projects = [
       features: [
         { title: 'ケーススタディの紹介', body: '作品はケーススタディのページで紹介し、デザインコンセプト、ビジュアルスタイル、配色、ユーザー体験を示します。', points: ['画像ギャラリー', 'キーワードタグ', 'スクロール表示演出', 'プロジェクト詳細ページ'] },
         { title: 'SEO とコンテンツ管理', body: 'Nuxt Content とメタ設定により、検索エンジンへのインデックスとコンテンツの保守効率を高めました。', points: ['Sitemap', 'Meta Tags', 'Open Graph', '検索エンジンへの登録'] },
-        { title: 'アクセス解析', body: 'サイトに Google Tag Manager と Google Analytics 4 を導入し、訪問者が Cookie に同意した後にだけ読み込むようにして、トラフィックとユーザー行動の計測を学びました。', points: ['Cookie 同意', 'カスタムイベント', 'プライバシー説明'] },
+        { title: 'アクセス解析', body: 'サイトに Google Tag Manager と Google Analytics 4 を導入し、訪問者の地域に応じて読み込み方を変え（欧州では同意後、その他の地域ではお知らせを表示して読み込み）、トラフィックとユーザー行動の計測を学びました。', points: ['Cookie 同意', 'カスタムイベント', 'プライバシー説明'] },
         { title: 'スクロール連動のキャラクター', body: 'ホームの手描きキャラクターは、スクロールに合わせて道筋に沿って移動します。つついたり、つまみ上げてドラッグしたりすることもできます。', points: ['ScrollTrigger', 'SVG パス', 'ドラッグの物理挙動', 'クリック反応'] },
         { title: '紙を破るページ遷移とアニメーション', body: 'ページの切り替えは紙を破るアニメーションでつなぎ、作品カードから事例ページに入るときは専用の登場演出があります。システムで視差効果を減らす設定がオンの場合は、アニメーションを停止します。', points: ['Page Transition', 'Reduced Motion', 'Responsive Layout'] },
       ],

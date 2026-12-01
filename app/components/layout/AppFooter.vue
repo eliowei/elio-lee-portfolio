@@ -2,7 +2,7 @@
 import { legalLinks, navLinks, site } from '~/data/site'
 
 const localePath = useLocalePath()
-const { reopen } = useConsent()
+const { canChoose, reopen } = useConsent()
 const { track } = useAnalytics()
 const heading = 'mb-3 text-label-sm font-medium text-lab-on-dark-muted'
 const link = 'text-body-sm text-lab-on-dark-muted transition-colors hover:text-white'
@@ -40,7 +40,7 @@ const icon = 'inline-flex h-10 w-10 items-center justify-center text-lab-on-dark
             <h2 :class="heading">{{ $t('footer.legal') }}</h2>
             <ul class="space-y-2">
               <li v-for="k in legalLinks" :key="k"><NuxtLink :to="localePath(`/legal/${k}`)" :class="link">{{ $t(`legal.${k}`) }}</NuxtLink></li>
-              <li><button type="button" :class="link" @click="reopen">{{ $t('footer.cookieSettings') }}</button></li>
+              <li v-if="canChoose"><button type="button" :class="link" @click="reopen">{{ $t('footer.cookieSettings') }}</button></li>
             </ul>
           </nav>
         </div>

@@ -187,7 +187,7 @@ export const projects: {
       features: [
         { title: 'Case Study 展示', body: '作品以案例頁呈現，介紹設計理念、視覺風格、配色與使用者體驗。', points: ['圖片展示', '關鍵字標籤', '捲動入場', '專案細節頁'] },
         { title: 'SEO 與內容管理', body: '透過 Nuxt Content 與 Meta 設定，提升搜尋引擎收錄效果與內容維護效率。', points: ['Sitemap', 'Meta Tags', 'Open Graph', '搜尋引擎收錄'] },
-        { title: '流量分析', body: '在網站導入 Google Tag Manager 與 Google Analytics 4，訪客同意 Cookie 後才載入，學習追蹤網站流量與使用者行為。', points: ['Cookie 同意', '自訂事件', '隱私權說明'] },
+        { title: '流量分析', body: '在網站導入 Google Tag Manager 與 Google Analytics 4，依訪客地區決定載入方式（歐洲同意後才載入，其他地區進站載入並顯示提示），學習追蹤網站流量與使用者行為。', points: ['Cookie 同意','自訂事件', '隱私權說明'] },
         { title: '角色捲動互動', body: '首頁的手繪角色會隨著捲動沿路徑移動，也可以戳一戳，或拎起來拖曳。', points: ['ScrollTrigger', 'SVG 路徑', '拖曳物理', '點擊反應'] },
         { title: '撕紙換頁與動畫', body: '換頁時以紙張撕開動畫銜接，從作品卡進入案例頁時另有進場順序；系統開啟減少動態效果時會停用動畫。', points: ['Page Transition', 'Reduced Motion', 'Responsive Layout'] },
       ],
