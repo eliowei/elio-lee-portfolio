@@ -4,7 +4,7 @@ import { SIGNAL } from './app/lib/palette'
 
 // Design system "Elio Lee / Digital Space".
 //   Dark stage #171614 (immersion: hero, project space, case covers) · light paper #F3F0E9 (reading; dark theme: #1A1917) ·
-//   survey orange #FF5B1F as the single identity colour.
+//   signal orange #FF5B1F as the single identity colour.
 // #FF5B1F is for dark grounds and non-text marks. Text/links on the light ground use `signal-ink` (5.05:1 on paper).
 // The semantic token names (surface-*, on-surface, primary…) are kept and remapped, so content components re-skin.
 const type = (size: string, lh: string, ls: string, weight: string): [string, Record<string, string>] => [
@@ -15,13 +15,13 @@ const type = (size: string, lh: string, ls: string, weight: string): [string, Re
 // Colours that change with the theme are CSS variables (channels, so `/<alpha>` still works); see app/assets/css/theme.css.
 const token = (name: string) => `rgb(var(--c-${name}) / <alpha-value>)`
 const SEMANTIC = [
-  'primary', 'on-primary', 'primary-container', 'on-primary-container', 'primary-fixed', 'primary-fixed-dim', 'on-primary-fixed', 'on-primary-fixed-variant', 'inverse-primary',
-  'secondary', 'on-secondary', 'secondary-container', 'on-secondary-container', 'secondary-fixed', 'secondary-fixed-dim', 'on-secondary-fixed', 'on-secondary-fixed-variant',
-  'tertiary', 'on-tertiary', 'tertiary-container', 'on-tertiary-container', 'tertiary-fixed', 'tertiary-fixed-dim', 'on-tertiary-fixed', 'on-tertiary-fixed-variant',
-  'error', 'on-error', 'error-container', 'on-error-container',
-  'background', 'on-background', 'surface', 'surface-bright', 'surface-dim', 'surface-tint', 'surface-variant',
-  'surface-container-lowest', 'surface-container-low', 'surface-container', 'surface-container-high', 'surface-container-highest',
-  'on-surface', 'on-surface-variant', 'inverse-surface', 'inverse-on-surface', 'outline', 'outline-variant',
+  'primary', 'primary-container',
+  'secondary', 'secondary-container', 'on-secondary-fixed',
+  'tertiary-container', 'tertiary-fixed', 'on-tertiary-fixed',
+  'error',
+  'background', 'surface-bright',
+  'surface-container-lowest', 'surface-container-low', 'surface-container', 'surface-container-high',
+  'on-surface', 'on-surface-variant', 'outline', 'outline-variant',
 ]
 
 const HEADING_FONT = "Barlow, 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'Hiragino Sans', 'Yu Gothic', Meiryo, sans-serif"

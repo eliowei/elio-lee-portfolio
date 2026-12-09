@@ -6,9 +6,9 @@
 ## 1. 設計方向
 
 - **兩個場景：**深色**舞台**（首頁、作品、案例封面，營造沉浸感）與**閱讀區**（技術筆記、經歷、聯絡等需要長時間閱讀的頁面）。
-- **單一識別色：**測量橘 `#FF5B1F`，其他一律是近黑／灰階，讓橘色成為唯一的視覺焦點。
+- **單一識別色：**品牌橘 `#FF5B1F`，其他一律是近黑／灰階，讓橘色成為唯一的視覺焦點。
 - **舞台永遠是深色。**`lab-dark` 區塊（頁首、頁尾、CTA、首頁主視覺）在亮色與暗色主題下都維持深色；閱讀區才會隨主題切換。
-- **語意名稱優先。**元件使用 `surface`、`on-surface`、`primary` 這類語意 token，不直接寫色碼，所以換色或加主題時元件不用改。
+- **語意名稱優先。**元件使用 `background`、`on-surface`、`primary` 這類語意 token，不直接寫色碼，所以換色或加主題時元件不用改。
 
 ## 2. 檔案地圖
 
@@ -52,74 +52,46 @@
 | Token | Tailwind class 範例 | 亮色 | 暗色 | 用途 |
 |---|---|---|---|---|
 | `background` | `bg-background` / `text-background` | `#f3f0e9` | `#1a1917` | 頁面底色（閱讀區） |
-| `surface` | `bg-surface` / `text-surface` | `#f3f0e9` | `#1a1917` | 同 `background`，一般表面 |
-| `surface-dim` | `bg-surface-dim` / `text-surface-dim` | `#dcdad4` | `#171614` |  |
 | `surface-bright` | `bg-surface-bright` / `text-surface-bright` | `#ffffff` | `#302e2a` |  |
-| `surface-variant` | `bg-surface-variant` / `text-surface-variant` | `#e8e6e1` | `#262421` |  |
 | `surface-container-lowest` | `bg-surface-container-lowest` / `text-surface-container-lowest` | `#ffffff` | `#1e1d1a` | 卡片、輸入框、圖表節點（亮色為白、暗色略比底色亮） |
 | `surface-container-low` | `bg-surface-container-low` / `text-surface-container-low` | `#ecebe6` | `#201f1c` |  |
 | `surface-container` | `bg-surface-container` / `text-surface-container` | `#e6e4df` | `#252320` | 標籤、行內程式碼底色 |
 | `surface-container-high` | `bg-surface-container-high` / `text-surface-container-high` | `#dfddd7` | `#2b2926` |  |
-| `surface-container-highest` | `bg-surface-container-highest` / `text-surface-container-highest` | `#d6d4ce` | `#32302c` |  |
-| `surface-tint` | `bg-surface-tint` / `text-surface-tint` | `#b83d0e` | `#ff7a47` | 強調色疊色 |
 
 #### 文字與邊線
 
 | Token | Tailwind class 範例 | 亮色 | 暗色 | 用途 |
 |---|---|---|---|---|
-| `on-background` | `bg-on-background` / `text-on-background` | `#0c0d0f` | `#eae6de` |  |
 | `on-surface` | `bg-on-surface` / `text-on-surface` | `#0c0d0f` | `#eae6de` | 主要文字 |
 | `on-surface-variant` | `bg-on-surface-variant` / `text-on-surface-variant` | `#55575c` | `#a8a39a` | 次要文字、說明 |
 | `outline` | `bg-outline` / `text-outline` | `#6b6e74` | `#8f8a82` | 非文字元素的邊線（圖表連線等） |
 | `outline-variant` | `bg-outline-variant` / `text-outline-variant` | `#cfccc5` | `#3d3a35` |  |
 | `hairline` | `bg-hairline` / `text-hairline` | `#dedcd6` | `#2f2d29` | 卡片外框（`shadow-sm` 的 1px 描邊）、分隔線 |
 | `hairline-strong` | `bg-hairline-strong` / `text-hairline-strong` | `#cfccc5` | `#3f3c37` | 輸入框、hover 時加深的描邊 |
-| `inverse-surface` | `bg-inverse-surface` / `text-inverse-surface` | `#0c0d0f` | `#eae6de` | 反色表面（與目前主題相反） |
-| `inverse-on-surface` | `bg-inverse-on-surface` / `text-inverse-on-surface` | `#eae6de` | `#0c0d0f` |  |
 
 #### 品牌色（橘）
 
 | Token | Tailwind class 範例 | 亮色 | 暗色 | 用途 |
 |---|---|---|---|---|
 | `primary` | `bg-primary` / `text-primary` | `#b83d0e` | `#ff7a47` | 文字與連結用的橘（亮色為較深的 `signal-ink`，暗色為較亮的橘，皆通過 4.5:1） |
-| `on-primary` | `bg-on-primary` / `text-on-primary` | `#ffffff` | `#0c0d0f` |  |
 | `primary-container` | `bg-primary-container` / `text-primary-container` | `#ff5b1f` | `#ff5b1f` | 實心橘底（兩個主題相同） |
-| `on-primary-container` | `bg-on-primary-container` / `text-on-primary-container` | `#0c0d0f` | `#0c0d0f` |  |
-| `primary-fixed` | `bg-primary-fixed` / `text-primary-fixed` | `#ffe4d8` | `#3a1a0e` | 淡橘底（暗色為深棕） |
-| `primary-fixed-dim` | `bg-primary-fixed-dim` / `text-primary-fixed-dim` | `#ffc2a8` | `#5a2410` |  |
-| `on-primary-fixed` | `bg-on-primary-fixed` / `text-on-primary-fixed` | `#4a1703` | `#ffe4d8` |  |
-| `on-primary-fixed-variant` | `bg-on-primary-fixed-variant` / `text-on-primary-fixed-variant` | `#8f2f0a` | `#ffc2a8` |  |
-| `inverse-primary` | `bg-inverse-primary` / `text-inverse-primary` | `#ff9a72` | `#b83d0e` |  |
 
 #### 次要與第三色
 
 | Token | Tailwind class 範例 | 亮色 | 暗色 | 用途 |
 |---|---|---|---|---|
 | `secondary` | `bg-secondary` / `text-secondary` | `#55575c` | `#a8a39a` | 灰階次要色 |
-| `on-secondary` | `bg-on-secondary` / `text-on-secondary` | `#ffffff` | `#0c0d0f` |  |
 | `secondary-container` | `bg-secondary-container` / `text-secondary-container` | `#e6e4df` | `#2d2b27` |  |
-| `on-secondary-container` | `bg-on-secondary-container` / `text-on-secondary-container` | `#3a3c40` | `#dcd8cf` |  |
-| `secondary-fixed` | `bg-secondary-fixed` / `text-secondary-fixed` | `#e6e4df` | `#2d2b27` |  |
-| `secondary-fixed-dim` | `bg-secondary-fixed-dim` / `text-secondary-fixed-dim` | `#cfccc5` | `#3d3a35` |  |
 | `on-secondary-fixed` | `bg-on-secondary-fixed` / `text-on-secondary-fixed` | `#0c0d0f` | `#eae6de` |  |
-| `on-secondary-fixed-variant` | `bg-on-secondary-fixed-variant` / `text-on-secondary-fixed-variant` | `#3a3c40` | `#dcd8cf` |  |
-| `tertiary` | `bg-tertiary` / `text-tertiary` | `#b83d0e` | `#ff7a47` | 目前與 `primary` 相同，保留是為了語意名稱完整 |
-| `on-tertiary` | `bg-on-tertiary` / `text-on-tertiary` | `#ffffff` | `#0c0d0f` |  |
 | `tertiary-container` | `bg-tertiary-container` / `text-tertiary-container` | `#ff5b1f` | `#ff5b1f` |  |
-| `on-tertiary-container` | `bg-on-tertiary-container` / `text-on-tertiary-container` | `#0c0d0f` | `#0c0d0f` |  |
 | `tertiary-fixed` | `bg-tertiary-fixed` / `text-tertiary-fixed` | `#ffe4d8` | `#3a1a0e` |  |
-| `tertiary-fixed-dim` | `bg-tertiary-fixed-dim` / `text-tertiary-fixed-dim` | `#ffc2a8` | `#5a2410` |  |
 | `on-tertiary-fixed` | `bg-on-tertiary-fixed` / `text-on-tertiary-fixed` | `#4a1703` | `#ffe4d8` |  |
-| `on-tertiary-fixed-variant` | `bg-on-tertiary-fixed-variant` / `text-on-tertiary-fixed-variant` | `#8f2f0a` | `#ffc2a8` |  |
 
 #### 狀態
 
 | Token | Tailwind class 範例 | 亮色 | 暗色 | 用途 |
 |---|---|---|---|---|
 | `error` | `bg-error` / `text-error` | `#ba1a1a` | `#ffb4ab` | 錯誤訊息（表單驗證、送出失敗） |
-| `on-error` | `bg-on-error` / `text-on-error` | `#ffffff` | `#690005` |  |
-| `error-container` | `bg-error-container` / `text-error-container` | `#ffdad6` | `#93000a` |  |
-| `on-error-container` | `bg-on-error-container` / `text-on-error-container` | `#93000a` | `#ffdad6` |  |
 
 #### 其他
 
@@ -135,7 +107,6 @@
 | `on-surface-variant` 在 `background` | 6.5:1 | 8.1:1 |
 | `primary` 在 `background` | 5.1:1 | 7.2:1 |
 | `primary` 在 `surface-container-lowest` | 5.7:1 | 6.7:1 |
-| `on-primary` 在 `primary` | 5.7:1 | 7.5:1 |
 | `lab-signal` 在 `lab-bg` | 6.3:1 | 6.3:1 |
 | `lab-on-dark-muted` 在 `lab-bg` | 7.2:1 | 7.2:1 |
 
@@ -143,7 +114,7 @@
 
 - `#FF5B1F`（`lab-signal`）只用在**深色底**與**非文字標記**。亮色底上的橘色文字要用 `primary` / `lab-signal-ink`。
 - 一般文字至少 4.5:1；大字（18px 以上，或 14px 以上粗體）至少 3:1。新增顏色組合時請用 Lighthouse 或瀏覽器的對比檢查驗證**兩個主題**。
-- `primary-container`（`#FF5B1F`）與 `on-primary-container`（`#0C0D0F`）刻意不隨主題變：橘底配近黑字在兩個主題下對比都是 6.3:1。
+- `primary-container`（`#FF5B1F`）刻意不隨主題變：橘底配近黑字（`#0C0D0F`）在兩個主題下對比都是 6.3:1。
 
 ### 3.4 使用慣例
 
@@ -161,7 +132,7 @@
 2. **首次繪製前**，`nuxt.config.ts` 的 `app.head.script` 內嵌一小段腳本：讀 `localStorage.theme`，沒有就看系統 `prefers-color-scheme`，然後設定 `data-theme`。所以不會先閃一下亮色再變暗色。
 3. `useTheme()` 只負責把 `<html>` 的狀態同步到 Vue、儲存使用者的明確選擇，以及在**使用者還沒選過**時跟隨系統主題的變動。
 4. `ThemeToggle.vue` 是切換鈕，放在導覽列。月亮／太陽圖示的顯示由 CSS 依 `data-theme` 切換（`main.css` 的 `.theme-icon-*`），所以伺服器輸出的 HTML 在兩個主題下完全相同，沒有 hydration 不一致，也不影響 ISR 快取。這兩條規則要用 `:root[...]` 開頭的選擇器，才壓得過 `.material-symbols-outlined { display: inline-block }`，否則兩個圖示會同時顯示。
-5. **切換動畫：**按下切換鈕時，用 View Transitions API 讓新主題從點擊位置以圓形往外擴散（950ms，`cubic-bezier(0.76, 0, 0.24, 1)`：起步慢、中段快、收尾柔），圓的邊緣有一圈測量橘細環，後面拖著淡淡的光暈（`.theme-ring`，是新頁面的一部分，所以會被圓一起揭開，半徑與圓同步，快結束時淡出）。切換鈕上的月亮與太陽疊在一起，以旋轉加縮放交換。鍵盤操作時從按鈕中心擴散。圓的半徑取該點到最遠螢幕角落的距離，所以一定蓋滿整個畫面。切換期間 `<html>` 會暫時加上 `theme-vt`，讓 `main.css` 關掉預設的淡入淡出，由 `useTheme.ts` 以 `clip-path` 驅動。使用者偏好減少動態，或瀏覽器不支援 View Transitions 時，直接切換、沒有動畫。
+5. **切換動畫：**按下切換鈕時，用 View Transitions API 讓新主題從點擊位置以圓形往外擴散（950ms，`cubic-bezier(0.76, 0, 0.24, 1)`：起步慢、中段快、收尾柔），圓的邊緣有一圈品牌橘細環，後面拖著淡淡的光暈（`.theme-ring`，是新頁面的一部分，所以會被圓一起揭開，半徑與圓同步，快結束時淡出）。切換鈕上的月亮與太陽疊在一起，以旋轉加縮放交換。鍵盤操作時從按鈕中心擴散。圓的半徑取該點到最遠螢幕角落的距離，所以一定蓋滿整個畫面。切換期間 `<html>` 會暫時加上 `theme-vt`，讓 `main.css` 關掉預設的淡入淡出，由 `useTheme.ts` 以 `clip-path` 驅動。使用者偏好減少動態，或瀏覽器不支援 View Transitions 時，直接切換、沒有動畫。
 
 ### 4.2 行為
 
@@ -218,7 +189,7 @@
 | `text-code-block` | 0.875rem（14px） | 1.7 | 0 | 400 |
 
 - 常見搭配：`text-display-mobile md:text-display`、`text-headline-lg-mobile md:text-headline-lg`。
-- 首頁主標題另用 `.space-title`：手機 `clamp(2.5rem, 10.5vw, 3rem)`，桌機 `clamp(3.5rem, 6.4vw, 6.5rem)`，字重 600、行高 1.08、字距 -0.03em，刻意與 3D 紀念碑重疊。
+- 首頁主標題另用 `.space-title`：手機 `clamp(2.5rem, 10.5vw, 3rem)`，桌機 `clamp(3.5rem, 6.4vw, 6.5rem)`，字重 600、行高 1.08、字距 -0.02em，刻意與 3D 紀念碑重疊。
 - 文章內文欄寬約 720px，每行約 65–72 個字元。
 
 ## 6. 間距與版面
@@ -253,7 +224,7 @@
 | 類別 | 說明 |
 |---|---|
 | `.lab-dark` | 深色區塊：`lab-bg` 底、`lab-on-dark` 文字。區塊內的 `.lab-muted` 變成 `lab-on-dark-muted` |
-| `.lab-eyebrow` | 小標籤（mono、全大寫、字距 0.18em、前綴 6px 方塊）。閱讀區用 `lab-signal-ink`，`.lab-dark` 內自動改 `lab-signal` |
+| `.lab-eyebrow` | 小標籤（Barlow 14px、字重 500、字距 0.02em、前綴 6px 菱形）。閱讀區用 `lab-signal-ink`，`.lab-dark` 內自動改 `lab-signal` |
 | `.lab-grid` | 深色頁首的淡淡等高線背景，放在 `aria-hidden` 覆蓋層，不放在內容上 |
 | `.lab-chip` | 深色區的標籤（白 15% 外框） |
 | `.lab-chip-light` | 閱讀區的標籤（`hairline-strong` 外框、`surface-container-lowest` 底） |
@@ -287,7 +258,7 @@
 |---|---|---|
 | 頁面進場 | `.lab-in`（CSS） | 0.6s、`cubic-bezier(0.2, 0.7, 0.2, 1)`，由下 14px 淡入；純 CSS，內容不會因為等 JavaScript 而被隱藏 |
 | 捲動淡入 | `v-reveal`（`app/plugins/reveal.ts`） | IntersectionObserver + Web Animations API；0.7s，進入視窗 92% 處觸發一次。`v-reveal="0.2"` 設延遲（秒）；`v-reveal="{ x: -32, delay: 0.2 }"` 在 `lg` 以上改為橫向滑入（父層需 `overflow-x-clip`） |
-| 換頁轉場 | View Transitions API（`app/plugins/page-transition.client.ts`） | **掃描線**：一條測量橘的細線掃過畫面，新頁面在線的後方被揭開，舊頁面同時微微上移並變暗（700ms，`cubic-bezier(0.76, 0, 0.24, 1)`）。點連結／瀏覽器前進由下往上，返回由上往下，讓使用者感覺得到前進或後退。線是 layout 裡的 `.page-scan` 元素（有自己的 transition group，平常 `opacity: 0`）。作品封面仍以 `view-transition-name: cover-<slug>` 在首頁、作品列表、案例頁之間變形；只在一側出現的封面，進場的會等掃描揭開後才淡入、離場的立刻淡出 |
+| 換頁轉場 | View Transitions API（`app/plugins/page-transition.client.ts`） | **掃描線**：一條品牌橘的細線掃過畫面，新頁面在線的後方被揭開，舊頁面同時微微上移並變暗（700ms，`cubic-bezier(0.76, 0, 0.24, 1)`）。點連結／瀏覽器前進由下往上，返回由上往下，讓使用者感覺得到前進或後退。線是 layout 裡的 `.page-scan` 元素（有自己的 transition group，平常 `opacity: 0`）。作品封面仍以 `view-transition-name: cover-<slug>` 在首頁、作品列表、案例頁之間變形；只在一側出現的封面，進場的會等掃描揭開後才淡入、離場的立刻淡出 |
 | 主題切換 | View Transitions + `clip-path`（`useTheme.ts`） | 新主題從點擊處以圓形擴散 950ms，邊緣帶橘色環；圖示旋轉交換；偏好減少動態時直接切換 |
 | 手機選單 | `clip-path` | 由上往下展開 0.35s，項目依序上升 |
 | 3D 場景 | Three.js | 見 `app/lib/space-scene.ts`；只在 768px 以上、記憶體與核心數足夠、未開啟省流量時載入 |
@@ -340,7 +311,7 @@ npx lighthouse http://localhost:3111/ --chrome-flags="--blink-settings=preferred
 
 ## 13. 首頁的遺跡延伸
 
-首頁以 3D 迴廊作為主要舞台，後續閱讀區透過靜態 CSS 延續識別：`home-reading` 的深淺過渡與測量線、02–04 章節刻度、照片檔案框、筆記索引短線，以及聯絡區的雙層門框。閱讀區沿用語意色票，支援亮／暗主題；裝飾以 `aria-hidden` 或偽元素呈現，沒有新增動畫或 JavaScript。手機縮短過渡高度並降低門框強度。
+首頁以 3D 迴廊作為主要舞台，後續閱讀區透過靜態 CSS 延續識別：`home-reading` 的深淺過渡與刻線、02–04 章節刻度、照片檔案框、筆記索引短線，以及聯絡區的雙層門框。閱讀區沿用語意色票，支援亮／暗主題；裝飾以 `aria-hidden` 或偽元素呈現，沒有新增動畫或 JavaScript。手機縮短過渡高度並降低門框強度。
 
 ### 關於我平台原型
 
