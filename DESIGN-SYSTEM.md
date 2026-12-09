@@ -279,7 +279,7 @@
 - **焦點：**`:focus-visible` 為 2px 外框、外移 2px。閱讀區用 `lab-signal-ink`（隨主題），`.lab-dark` 內用 `lab-signal`。
 - **對比：**見 §3.3。兩個主題都以 Lighthouse 驗證，目前文字對比全數通過；導覽列使用 `mix-blend-difference`，Lighthouse 會在亮色的閱讀頁誤報一項，屬已知誤報。
 - **跳到主要內容：**頁面最前面有 skip link。
-- **標籤：**按鈕的可見文字要包含在可存取名稱內（目前選單按鈕以可見文字 `Menu`／`Close` 作為名稱）。
+- **標籤：**按鈕的可見文字要包含在可存取名稱內；手機選單按鈕只有圖示（☰／✕ 旋轉交換），名稱由 `aria-label` 提供。
 - **鍵盤：**作品列表是真的連結；3D 標籤只給滑鼠用（`tabindex="-1"`），鍵盤使用者走 HTML 清單。
 - **語言：**`<html lang>`、hreflang 與 `og:locale` 由 layout 依語言輸出。
 - **減少動態：**見 §9。
@@ -311,7 +311,7 @@ npx lighthouse http://localhost:3111/ --chrome-flags="--blink-settings=preferred
 
 ## 13. 首頁的遺跡延伸
 
-首頁以 3D 迴廊作為主要舞台，後續閱讀區透過靜態 CSS 延續識別：`home-reading` 的深淺過渡與刻線、02–04 章節刻度、照片檔案框、筆記索引短線，以及聯絡區的雙層門框。閱讀區沿用語意色票，支援亮／暗主題；裝飾以 `aria-hidden` 或偽元素呈現，沒有新增動畫或 JavaScript。手機縮短過渡高度並降低門框強度。
+首頁以 3D 迴廊作為主要舞台，後續閱讀區透過靜態 CSS 延續識別：`home-reading` 的深淺過渡與刻線、章節地層刻痕（層數代表深度）、照片檔案框、筆記索引短線，以及聯絡區的雙層門框。閱讀區沿用語意色票，支援亮／暗主題；裝飾以 `aria-hidden` 或偽元素呈現，沒有新增動畫或 JavaScript。手機縮短過渡高度並降低門框強度。
 
 ### 關於我平台原型
 

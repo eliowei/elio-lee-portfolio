@@ -39,7 +39,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', outside))
     <div class="section-x archive-content grid gap-12 py-space-2xl lg:grid-cols-12 lg:gap-20">
       <div class="archive-identity lg:col-span-5">
         <div class="archive-arrival" style="--delay: 100ms; --from-x: 48px">
-          <div class="home-chapter" aria-hidden="true"><span>02</span><span class="home-chapter-line" /></div>
+          <div class="home-chapter" aria-hidden="true"><span /></div>
           <h2 id="about-title" class="text-headline-lg-mobile md:text-headline-lg">{{ about.title }}</h2>
           <p class="mt-5 max-w-sm text-body-md text-on-surface-variant">{{ $t('home.aboutPositioning') }}</p>
         </div>

@@ -132,12 +132,14 @@ onMounted(() => {
       <button
         ref="menuButton"
         type="button"
-        class="inline-flex h-10 items-center gap-2 text-body-sm md:hidden"
+        class="relative inline-flex h-10 w-10 items-center justify-end text-[24px] md:hidden"
+        :aria-label="menuOpen ? $t('common.close') : $t('nav.menu')"
         :aria-expanded="menuOpen"
         aria-controls="mobile-nav"
         @click="toggleMenu"
       >
-        {{ menuOpen ? $t('common.close') : $t('nav.menu') }}
+        <UiIcon name="menu" class="absolute right-0 transition-[opacity,transform] duration-300 motion-reduce:transition-none" :class="menuOpen ? '-rotate-90 scale-50 opacity-0' : ''" />
+        <UiIcon name="close" class="absolute right-0 transition-[opacity,transform] duration-300 motion-reduce:transition-none" :class="menuOpen ? '' : 'rotate-90 scale-50 opacity-0'" />
       </button>
     </div>
     </div>

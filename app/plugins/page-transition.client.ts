@@ -1,4 +1,4 @@
-// Page transition: a survey-orange scan line sweeps across the screen and the new page is revealed behind it.
+// Page transition: a signal-orange scan line sweeps across the screen and the new page is revealed behind it.
 // Forward navigation sweeps bottom → top; Back sweeps top → bottom, so the direction reads as "going forward / back".
 // Nuxt starts the View Transition (experimental.viewTransition) and skips it for reduced motion and browser swipe gestures;
 // this plugin only supplies the animation. The static CSS (`.page-scan`, root pseudo defaults) is in main.css.

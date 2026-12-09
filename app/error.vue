@@ -3,7 +3,7 @@ import type { NuxtError } from '#app'
 import { pageTitle } from '~/data/site'
 
 // Error page for the whole app (unknown URLs and fatal errors thrown by pages). It replaces app.vue, so it brings its own layout.
-// Same look as the section headers: dark stage, survey contours, signal orange. The server still answers with the real status
+// Same look as the section headers: dark stage, strata rings, signal orange. The server still answers with the real status
 // code (404 / 500…), and the page is noindex so it never shows up in search or AI answers.
 const props = defineProps<{ error: NuxtError }>()
 
@@ -32,7 +32,7 @@ const go = (to: string) => clearError({ redirect: localePath(to) })
   <NuxtLayout>
     <section class="lab-dark relative isolate flex min-h-[100svh] flex-col justify-center overflow-hidden" aria-labelledby="error-title">
       <div class="lab-grid pointer-events-none absolute inset-0 -z-10 opacity-70" aria-hidden="true" />
-      <!-- The code, huge and hollow, like a contour line on the survey map. -->
+      <!-- The code, huge and hollow, like an outline carved into stone. -->
       <p
         class="pointer-events-none absolute -right-4 top-1/2 -z-10 -translate-y-1/2 select-none text-[clamp(10rem,34vw,26rem)] font-semibold leading-none tracking-tighter text-transparent [-webkit-text-stroke:1px_rgb(255_255_255/0.14)]"
         aria-hidden="true"

@@ -12,7 +12,7 @@ const { track } = useAnalytics()
     <div class="lab-grid pointer-events-none absolute inset-0 -z-10 opacity-60" aria-hidden="true" />
     <div class="section-x grid items-end gap-10 py-space-2xl md:py-space-3xl lg:grid-cols-12">
       <div class="lg:col-span-8">
-        <div class="home-chapter" aria-hidden="true"><span>04</span><span class="home-chapter-line" /></div>
+        <div class="home-chapter" aria-hidden="true"><span /><span /><span /></div>
         <h2 id="contact-title" v-reveal.mask="0.08" class="font-heading text-display-mobile text-white md:text-display">{{ contact.title }}</h2>
         <p class="lab-muted mt-5 max-w-xl text-body-lg">{{ contact.body }}</p>
       </div>

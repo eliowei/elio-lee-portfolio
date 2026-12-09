@@ -5,7 +5,7 @@
 /* Design tokens — Elio Lee / Digital Space. Mirrors tailwind.config.ts (`lab.*`) for CSS / canvas use. */
 :root {
   --lab-bg: #171614;
-  --lab-signal: theme('colors.lab.signal'); /* survey orange — dark grounds + non-text marks */
+  --lab-signal: theme('colors.lab.signal'); /* signal orange — dark grounds + non-text marks */
 }
 
 @layer base {
@@ -21,7 +21,7 @@
 
 /* Route changes use the View Transitions API (nuxt.config → experimental.viewTransition).
    Root: no default cross-fade; JS drives it (app/plugins/page-transition.client.ts for pages, useTheme.ts for the theme switch).
-   Pages: a survey-orange scan line sweeps across the screen and reveals the new page behind it (`.page-scan`).
+   Pages: a signal-orange scan line sweeps across the screen and reveals the new page behind it (`.page-scan`).
    Project covers carry `view-transition-name: cover-<slug>` and morph between pages. */
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 ::view-transition-old(root) { z-index: 1; }
@@ -43,7 +43,7 @@
 ::view-transition-group(page-scan) { opacity: 0; }
 ::view-transition-old(page-scan), ::view-transition-new(page-scan) { animation: none; }
 /* Theme switch (see useTheme.ts): no cross-fade; the new theme is revealed by a circle growing from the toggle, driven from JS.
-   A survey-orange ring rides the circle's edge with a faint wake behind it (`.theme-ring`, part of the new page snapshot). */
+   A signal-orange ring rides the circle's edge with a faint wake behind it (`.theme-ring`, part of the new page snapshot). */
 @property --theme-r { syntax: '<length>'; inherits: false; initial-value: 0px; }
 .theme-ring {
   position: fixed; inset: 0; z-index: 2147483000; pointer-events: none;
@@ -65,7 +65,7 @@
   .lab-eyebrow { @apply inline-flex items-center gap-2.5 font-medium text-lab-signal-ink; font-family: theme('fontFamily.heading'); font-size: 0.875rem; line-height: 1.4; letter-spacing: 0.02em; }
   .lab-eyebrow::before { content: ''; width: 6px; height: 6px; background: currentColor; transform: rotate(45deg); }
   .lab-dark .lab-eyebrow { color: theme('colors.lab.signal'); }
-  /* Faint survey contours for dark page headers. Put on an aria-hidden overlay, never on content. */
+  /* Faint strata rings for dark page headers. Put on an aria-hidden overlay, never on content. */
   .lab-grid {
     background-image: repeating-radial-gradient(ellipse 60% 48% at 78% 40%, transparent 0 46px, rgb(255 255 255 / 0.05) 46px 47px);
     -webkit-mask-image: radial-gradient(ellipse 80% 80% at 78% 40%, #000 20%, transparent 75%);
@@ -121,35 +121,13 @@
   .prose-post img { @apply rounded-lg; }
 }
 
-/* The corridor gives way to an archive; its survey marks continue through the reading areas. */
+/* The corridor gives way to an archive; its carved marks continue through the reading areas. */
 .home-archive { position: relative; }
-.home-chapter {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin-bottom: 1.5rem;
-  color: rgb(var(--c-primary));
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 0.75rem;
-  line-height: 1.4;
-  letter-spacing: 0.12em;
-}
-.home-chapter-line {
-  position: relative;
-  width: 5rem;
-  height: 1px;
-  background: currentColor;
-  opacity: 0.55;
-}
-.home-chapter-line::after {
-  content: '';
-  position: absolute;
-  right: 0;
-  top: -3px;
-  width: 1px;
-  height: 7px;
-  background: currentColor;
-}
+/* Strata: one stone layer per level of depth (about 1, notes 2, contact 3). */
+.home-chapter { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; margin-bottom: 1.5rem; color: rgb(var(--c-primary)); }
+.home-chapter span { width: 3rem; height: 4px; background: currentColor; }
+.home-chapter span:nth-child(2) { width: 2rem; opacity: 0.6; }
+.home-chapter span:nth-child(3) { width: 2.5rem; opacity: 0.35; }
 .home-portrait {
   position: relative;
   padding: 0.75rem;
@@ -220,6 +198,5 @@
 :root:not([data-theme='dark']) [data-space] .bg-lab-bg-soft { background-color: rgb(var(--c-surface-container-lowest)); }
 
 @media (max-width: 1023px) {
-  .home-chapter-line { width: 3rem; }
   .home-index > li::before { display: none; }
 }

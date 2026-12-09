@@ -19,7 +19,7 @@ const { data: posts } = await useAsyncData(`home-notes-${collection}`, () =>
     <div class="notes-guide" aria-hidden="true" />
     <div class="section-x grid gap-10 lg:grid-cols-12 lg:gap-20">
       <div class="lg:col-span-5">
-        <div class="home-chapter" aria-hidden="true"><span>03</span><span class="home-chapter-line" /></div>
+        <div class="home-chapter" aria-hidden="true"><span /><span /></div>
         <h2 id="notes-title" v-reveal.mask="0.08" class="text-headline-lg-mobile md:text-headline-lg">{{ $t('home.notesTitle') }}</h2>
         <p v-reveal="0.08" class="mt-4 text-body-md text-on-surface-variant">{{ $t('home.notesBody') }}</p>
         <NuxtLink v-reveal="0.14" :to="localePath('/blog')" class="mt-6 inline-flex items-center gap-2 font-medium text-lab-signal-ink u-link">
