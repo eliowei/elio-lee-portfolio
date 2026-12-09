@@ -60,11 +60,12 @@ export default defineNuxtConfig({
   nitro: { compressPublicAssets: true },
 
   hooks: {
-    // The three.js scene only runs on wide, capable screens; stop Nuxt from prefetching its ~570 KB chunk on every visit
-    // (phones never use it and it competes with the page for bandwidth). It is still fetched on demand.
+    // The 3D scenes only run on capable screens; stop Nuxt from prefetching three.js (~570 KB) and them on every visit
+    // (it competes with the page for bandwidth). They are still fetched on demand. With two scenes importing it, three is a
+    // shared chunk keyed by hash, so match the chunk name too.
     'build:manifest': (manifest) => {
       for (const [key, entry] of Object.entries(manifest)) {
-        if (/space-scene|node_modules\/three\//.test(key)) entry.prefetch = entry.preload = false
+        if (/space-scene|hero-ruin|node_modules\/three\/|^three\./.test(`${key} ${entry.name}`) || entry.name === 'three.module') entry.prefetch = entry.preload = false
       }
     },
   },

@@ -97,7 +97,7 @@ onMounted(() => {
               <span class="monument-scan" aria-hidden="true" />
             </span>
           </h1>
-          <SpaceMonument class="mx-auto mt-10 h-72 w-auto max-w-full md:hidden" />
+          <SpaceHeroRuin class="mt-10 md:hidden" />
           <p class="lab-in hero-late-a lab-muted mt-8 max-w-[36rem] text-body-lg">{{ hero.intro }}</p>
           <div class="lab-in hero-late-b mt-10 flex flex-wrap items-center gap-3">
             <a href="#works" class="btn btn-primary px-6 py-3 text-body-md font-medium">

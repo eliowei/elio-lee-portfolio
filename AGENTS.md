@@ -165,7 +165,7 @@ server/api/     只有 sitemap 來源
 
 ### 效能
 
-- **three.js 只在 ≥768px、非 Save-Data、記憶體與核心數足夠時才載入**，並且 `nuxt.config.ts` 的 `build:manifest` 鉤子刻意取消它的 prefetch。**不要讓它進入首屏必載的 bundle。**
+- **three.js 只在非 Save-Data、記憶體與核心數足夠時才載入**：≥768px 是完整場景（`lib/space-scene.ts`）；手機只有 Hero 的輕量遺跡（`lib/hero-ruin.ts`），開頁後延遲載入，減少動態時維持靜態圖。`nuxt.config.ts` 的 `build:manifest` 鉤子刻意取消它的 prefetch。**不要讓它進入首屏必載的 bundle。**
 - 字型：只預載 `barlow-500`，其餘靠 CSS 解析後載入（`font-display: swap`）。**預載越多，慢速網路上 FCP 越差**（實測過）。不要加預載。
 - 圖片用 `<NuxtPicture>` / `<NuxtImg>`，`sizes` 要用 `image.screens` 的名稱（`xs:100vw sm:...`）。**單獨寫 `sizes="100vw"` 會被解析成 `1w`，只產出 1×1 的圖**（真實發生過）。
 - **在程式碼中呼叫 `$img()` / `getSizes()` 時，不要在修飾子傳 `format`**：Vercel 的圖片 provider 型別不允許它，網址也只帶 `url`、`w`、`q`（輸出格式由瀏覽器的 `Accept` 標頭協商，線上仍會回傳 AVIF / WebP）。本機的 `ipx` provider 允許 `format`，所以**只在本機型別下檢查會漏掉**（曾因此部署失敗），`npm run typecheck` 已改成跟 Vercel 同環境。模板上的 `<NuxtImg format="webp">` 與 `width` / `height` 屬性不受此限（`height` 用來預留圖片空間，避免版面跳動）。

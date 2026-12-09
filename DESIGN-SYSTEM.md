@@ -261,7 +261,7 @@
 | 換頁轉場 | View Transitions API（`app/plugins/page-transition.client.ts`） | **掃描線**：一條品牌橘的細線掃過畫面，新頁面在線的後方被揭開，舊頁面同時微微上移並變暗（700ms，`cubic-bezier(0.76, 0, 0.24, 1)`）。點連結／瀏覽器前進由下往上，返回由上往下，讓使用者感覺得到前進或後退。線是 layout 裡的 `.page-scan` 元素（有自己的 transition group，平常 `opacity: 0`）。作品封面仍以 `view-transition-name: cover-<slug>` 在首頁、作品列表、案例頁之間變形；只在一側出現的封面，進場的會等掃描揭開後才淡入、離場的立刻淡出 |
 | 主題切換 | View Transitions + `clip-path`（`useTheme.ts`） | 新主題從點擊處以圓形擴散 950ms，邊緣帶橘色環；圖示旋轉交換；偏好減少動態時直接切換 |
 | 手機選單 | `clip-path` | 由上往下展開 0.35s，項目依序上升 |
-| 3D 場景 | Three.js | 見 `app/lib/space-scene.ts`；只在 768px 以上、記憶體與核心數足夠、未開啟省流量時載入 |
+| 3D 場景 | Three.js | 見 `app/lib/space-scene.ts`；768px 以上載入完整場景；手機只在 Hero 載入輕量遺跡（`app/lib/hero-ruin.ts`，緩慢轉動、可左右滑），開頁後延遲淡入。記憶體與核心數足夠、未開啟省流量時才載入 |
 
 **換頁轉場的注意事項：**以 `::view-transition-*` 為目標的動畫屬於整份文件，不屬於單次轉場，結束後若不 `cancel()`，殘留的動畫會套用到下一次轉場，所以 plugin 在轉場結束時會取消全部動畫（新增相關動畫時請照做）。Nuxt 在偏好減少動態、瀏覽器自己的滑動返回手勢時會略過轉場。
 
