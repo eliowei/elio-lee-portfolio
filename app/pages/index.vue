@@ -19,7 +19,7 @@ useHead({
       jobTitle: t('home.jobTitle'),
       ...(site.email && { email: site.email }),
       url,
-      sameAs: [site.github, site.linkedin].filter(Boolean),
+      sameAs: [site.github, site.linkedin, site.threads].filter(Boolean),
     }),
   }],
 })

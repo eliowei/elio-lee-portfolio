@@ -1,12 +1,12 @@
 export const site = {
   name: '李柏偉 Elio Lee',
   title: '前端工程師',
-  // 只放確實存在的聯絡方式。TODO: 之後有 Email / LinkedIn 再填入，頁面會自動顯示。聯絡表單在 /contact。
+  // 只放確實存在的聯絡方式。TODO: 之後有 Email 再填入。聯絡表單在 /contact。
   email: '',
   github: 'https://github.com/eliowei', // 取自 elioflowra.com 專案頁連結的 repo 擁有者
-  linkedin: '',
+  linkedin: 'https://www.linkedin.com/in/elio-lee/',
   instagram: 'https://www.instagram.com/z220168722/',
-  threads: 'https://www.threads.com/@z220168722', // 已去掉分享連結的追蹤參數（?xmt=...）
+  threads: 'https://www.threads.com/@eliolee0925',
 }
 
 // 內頁 <title> 的站名後綴（首頁的標題組法不同，見 pages/index.vue）。

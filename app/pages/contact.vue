@@ -14,8 +14,9 @@ const info = (tm('contact.info') as Record<'icon' | 'title' | 'body', string>[])
 const localePath = useLocalePath()
 const { track } = useAnalytics()
 // Social cards after Email and GitHub; one with no URL in data/site.ts is simply not shown.
-type SocialKey = 'instagram' | 'threads' // named on purpose: eslint-plugin-vue misreads an inline `as 'a' | 'b'` in the template as a filter
+type SocialKey = 'linkedin' | 'instagram' | 'threads' // named on purpose: eslint-plugin-vue misreads an inline `as 'a' | 'b'` in the template as a filter
 const socials = ([
+  { key: 'linkedin', name: 'LinkedIn', href: site.linkedin },
   { key: 'instagram', name: 'Instagram', href: site.instagram },
   { key: 'threads', name: 'Threads', href: site.threads },
 ] as const).filter(s => s.href)

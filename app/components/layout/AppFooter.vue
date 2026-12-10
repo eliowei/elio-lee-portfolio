@@ -17,6 +17,11 @@ const icon = 'inline-flex h-10 w-10 items-center justify-center text-lab-on-dark
           <div class="font-heading text-headline-sm text-white">{{ site.name }}</div>
           <p class="lab-muted max-w-md text-body-sm">{{ $t('footer.tagline') }}</p>
           <ul class="-ml-2 flex items-center gap-1 pt-2" :aria-label="$t('footer.social')">
+            <li v-if="site.linkedin">
+              <a :href="site.linkedin" :class="icon" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+                <UiSocialIcon name="linkedin" class="h-5 w-5" />
+              </a>
+            </li>
             <li v-if="site.instagram">
               <a :href="site.instagram" :class="icon" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
                 <UiSocialIcon name="instagram" class="h-5 w-5" />
