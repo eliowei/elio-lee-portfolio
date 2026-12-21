@@ -1,5 +1,27 @@
 const siteUrl = process.env.NUXT_PUBLIC_SITE_URL || 'https://portfolio.elioflowra.com/'
 
+// Security headers for every route. The CSP is Report-Only for now (violations show in the browser console, nothing is blocked); promote it to
+// `Content-Security-Policy` once a pass over all pages in three languages shows no violations. 'unsafe-inline' is needed by the inline theme/intro script in app.head.
+const securityHeaders = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+  'Content-Security-Policy-Report-Only': [
+    "default-src 'self'",
+    "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://*.google-analytics.com",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob: https://lh3.googleusercontent.com https://*.google-analytics.com https://*.googletagmanager.com",
+    "font-src 'self' data:",
+    "connect-src 'self' https://api.emailjs.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com",
+    "worker-src 'self' blob:",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+  ].join('; '),
+}
+
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
@@ -50,6 +72,7 @@ export default defineNuxtConfig({
 
   // ISR: needs a host preset that supports it (vercel / netlify); a no-op on `node-server`.
   routeRules: {
+    '/**': { headers: securityHeaders },
     '/': { isr: 3600 },
     '/blog': { isr: 3600 },
     '/blog/**': { isr: 3600 },
