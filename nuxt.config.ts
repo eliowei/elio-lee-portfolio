@@ -1,6 +1,6 @@
 const siteUrl = process.env.NUXT_PUBLIC_SITE_URL || 'https://portfolio.elioflowra.com/'
 
-// Security headers for every route. The CSP is Report-Only for now (violations show in the browser console, nothing is blocked); promote it to
+// Security headers for every route (Microsoft Clarity is allowed because the GTM container loads it). The CSP is Report-Only for now (violations show in the browser console, nothing is blocked); promote it to
 // `Content-Security-Policy` once a pass over all pages in three languages shows no violations. 'unsafe-inline' is needed by the inline theme/intro script in app.head.
 const securityHeaders = {
   'X-Content-Type-Options': 'nosniff',
@@ -9,11 +9,11 @@ const securityHeaders = {
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
   'Content-Security-Policy-Report-Only': [
     "default-src 'self'",
-    "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://*.google-analytics.com",
+    "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://*.google-analytics.com https://www.clarity.ms https://scripts.clarity.ms",
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob: https://lh3.googleusercontent.com https://*.google-analytics.com https://*.googletagmanager.com",
+    "img-src 'self' data: blob: https://lh3.googleusercontent.com https://*.google-analytics.com https://*.googletagmanager.com https://*.clarity.ms",
     "font-src 'self' data:",
-    "connect-src 'self' https://api.emailjs.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com",
+    "connect-src 'self' https://api.emailjs.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.clarity.ms",
     "worker-src 'self' blob:",
     "object-src 'none'",
     "base-uri 'self'",
